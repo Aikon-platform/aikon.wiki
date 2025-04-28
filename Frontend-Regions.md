@@ -65,6 +65,7 @@ The similarity view is more complex and thus stored in its own module, `similari
     - propagated matches. Propagated matches allow to find similarities between documents automatically, without comparing them using a similarity algorithm. This is done by recursively propagating exact matches to a query image. If a query image has an exact match to an image in another document, and this other image has exact matches to other images in other documents, then the query image is matched to all of these exact matches.
 - a toolbar to parametrize which similarities are displayed
 
+![similarity component architecture](./img/Similarity.png)
 
 #### Similarities and propagated similarities
 
@@ -85,8 +86,14 @@ In the Django database, "normal" similarities are represented as rows of the `Re
 `Propagated matches allow to find similarities between documents automatically, without comparing them using a similarity algorithm. This is done by recursively propagating exact matches to a query image. If a query image has an exact match to an image in another document, and this other image has exact matches to other images in other documents, then the query image is matched to all of these exact matches.
 
 $$
-{img_a} \text{<exactMatch>} \begin{pmatrix}{img_b}\end{pmatrix}\\
-{img_b} \text{<exactMatch>} \begin{pmatrix}{img_c}&{img_d}\end{pmatrix}\\
+{img_a} \text{<exactMatch>} \begin{pmatrix}{img_b}\end{pmatrix}
+$$
+
+$$
+{img_b} \text{<exactMatch>} \begin{pmatrix}{img_c}&{img_d}\end{pmatrix}
+$$
+
+$$
 \Longrightarrow {img_a} \text{<propagatedMatch>} \begin{pmatrix}{img_c}&{img_d}\end{pmatrix}
 $$
 
