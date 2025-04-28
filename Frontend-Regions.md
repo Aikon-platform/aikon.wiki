@@ -5,7 +5,7 @@ The `Regions` view (`<app_name>/aikon/witness/<witness_id>/regions`) is the main
 It is comprised of:
 - a Django module (`front/app/regions`) providing an API
 - a Django HTML template (`front/app/webapp/templates/webapp/regions.html`) providing an entry point for the webpage
-- two Svelte modules (`front/app/webpack/src/regions` and `front/app/webpack/src/vectorization`) providing a graphical user interface for the `Regions` view. It is mounted by the Django template and communicates with the Django API.
+- a Svelte module (`front/app/webpack/src/regions`) providing a graphical user interface for the `Regions` view. It is mounted by the Django template and communicates with the Django API.
 
 ---
 
