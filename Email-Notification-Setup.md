@@ -4,6 +4,7 @@ To handle the mail transfer, we rely on the Gmail SMTP server to avoid the email
 ## Gmail Configuration
 - Enable [two-step authentication](https://safety.google/security/security-tips/) for the account you wish to use
 - Create an [app password](https://myaccount.google.com/apppasswords) linked to your account
+
 The generated password is used in the platform dotenv `.env` file.
 ## Setting Variables
 ### `.env`
@@ -18,6 +19,22 @@ EMAIL_HOST_USER=app_name@mail.com
 # App password for email address
 EMAIL_HOST_PASSWORD=
 ```
+#### Other email addresses
+The `CONTACT_MAIL` defined in the `.env` is the contact address for users to reach the team. 
+```python
+# Email address for support and inquiries
+CONTACT_MAIL="admin@mail.com"
+```
+A default `CONTACT_MAIL` is defined in the `base.py` if the variable is left empty in the `.env` file.
+```python
+CONTACT_MAIL = ENV.str("CONTACT_MAIL", default=f"{APP_NAME}@mail.com")
+```
+reset password
+```python
+# Default 'From' email address for outgoing emails
+DEFAULT_FROM_EMAIL=noreply@domain-name.com
+```
+**Users receive emails from `EMAIL_HOST_USER`.**
 ### Settings
 In the platform [settings](https://github.com/Aikon-platform/aikon/tree/main/front/app/config/settings), the Django backend is defined by the `EMAIL_BACKEND` variable.
 #### `dev.py`
@@ -26,7 +43,12 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 ```
 #### `prod.py`
 Default variables are defined in the [`prod.py` settings file](https://github.com/Aikon-platform/aikon/blob/main/front/app/config/settings/prod.py). The port 587 is attributed to the email server, but another port can be set by adding a `EMAIL_PORT` variable in the `.env` file.
+
+- `EMAIL_HOST_USER`:
+- 
+
 ```python
+ADMIN_EMAIL = CONTACT_MAIL
 EMAIL_HOST_USER = ENV("EMAIL_HOST_USER", default=ADMIN_EMAIL)
 ADMINS = [(f"{APP_NAME} admin", ADMIN_EMAIL)]
 
