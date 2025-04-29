@@ -120,7 +120,7 @@ You can also download and use the [free version](https://www.jetbrains.com/pycha
     python3.10 -m venv venv
     ```
 
-### Configure python interpreter for Pycharm project
+### Configure python interpreter for the Pycharm project
 
 1. Create a new project in Pycharm by cloning repository (`Pycharm` > Clone repository) or with command line
    ```bash
@@ -146,12 +146,13 @@ You can also download and use the [free version](https://www.jetbrains.com/pycha
 
 ### Working locally on remote machine
 
-> The project file structure should now be synchronized to the remote folder, thus any modification done locally should be mirrored to the distant folder
+> The project file structure should now be synchronized to the remote folder, thus any modification done locally should be mirrored to the distant folder<br>
 > ⚠️ Modifications are synchronized only when the file is saved, thus, if files are modified using `git pull` or `scp` for instance, changes will not be dispatched
 
-You can now open a terminal session on the distant server by clicking in the bottom menu on `Terminal` >
-then on the upper part of the terminal window `New Predefined Session` 🔽 > Select the SSH session that you want
-![New terminal session on SSH](img/ssh-terminal.png)
+You can now open a terminal session on the distant server by clicking in the bottom menu on<br>
+`Terminal` > `New Predefined Session` 🔽 > Select the SSH session that you want
+
+<img src="img/ssh-terminal.png" style="height: 125px;" alt="New terminal SSH session">
 
 ```
 cd aikon-dev
