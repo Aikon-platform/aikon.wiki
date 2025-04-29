@@ -46,7 +46,7 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 #### `prod.py`
 In production, default variables are defined in the [`prod.py` settings file](https://github.com/Aikon-platform/aikon/blob/main/front/app/config/settings/prod.py). 
 
-- `EMAIL_USE_TLS`:
+- `EMAIL_USE_TLS`: **True** to use TLS connection when back end dialogs with SMTP server.
 - `EMAIL_PORT`: Port 587 is attributed to the email server, but another port can be set by adding a `EMAIL_PORT` variable in the `.env` file.
 
 ```python
@@ -164,3 +164,4 @@ send_mail(
     fail_silently=False,
 )
 ```
+⚠️ If no email address is attached to the user account, an error is logged.
