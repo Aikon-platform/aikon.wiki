@@ -17,6 +17,20 @@ The webpage is divided in 2 parts, vertically:
 
 ---
 
+## URL structure
+
+```
+{appName}/witness/{witnessId}/regions/?tab={tabId}&sp={spNo}&vp={vpNo}
+```
+
+Where:
+
+- `tabId` (`all|page|similarity|vectorization>`) is the ID of the tab we're on
+- `spNo` (`Number`) is the current page number in the pagination of the `similarity` tab
+- `vpNo` (`Number`) is the current page number in the pagination of the `vectorization` tab
+
+---
+
 ## Svelte structure and sub-modules
 
 `RegionList.svelte` is the entry point for the module. It contains tabs and handles the selection between sub-modules depending on the currently active tab.
@@ -63,10 +77,6 @@ See the [Similarity documentation](./Frontend-Regions-1-Similarity.md)
 See the [Vectorization documentation](./Frontend-Regions-3-Vectorization.md)
 
 ### Modal
-
----
-
-## URL structure
 
 ---
 
