@@ -23,7 +23,7 @@ myStore.subsribe((value) => localStorage.setItem(localStorageKey, JSON.stringify
 
 ---
 
-## Track changes in an object
+## Track changes in an object `createNewAndOld()`
 
 [Watchers](https://vuejs.org/guide/essentials/watchers.html) are a very nice Vue feature that tracks hanges in an object and allows to run a function when a change occurs. This feature sadly misses from Svelte, so we proposed our own implenation in `{svelteRoot}/src/utils.js`. 
 
