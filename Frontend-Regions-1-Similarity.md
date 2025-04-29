@@ -14,23 +14,42 @@ The similarity view is part of the [Regions webpage](Frontend-Regions-0-Main.md)
 - a toolbar to parametrize which similarities are displayed
 - a modal to display similarities
 
-## Concepts: Similarities and propagated similarities
+## Concepts: Similarities and the diffent types of similarities
 
-### Similarity
+### Similarities in general
 
-Similarity matches are the result of a similarity computation between two or more images, using for example a `SegSwap` algorithm. These images must previously have been extracted using a regions extraction algorithm.
+Similarities are a match between 2 images (named $img_a$ and $img_b$ for convenience). In the database, this relationship is undirected: ${img_a} \leftrightarrow {img_b}$ is equivalent to ${img_b} \leftrightarrow {img_a}$. In the frontend, a similarity is a relationship between a `query image` and a `similarity image`. The `query image`'s ID is used to run a database query which returns one or more similarities.
 
 Similarities can be annotated into categories: `Exact match`, `Partial match`, `Semantic match`, `No match`, `User match`. In database terms, 
-- `Exact match`, `Partial match`, `Semantic match` and `No match` are stored by the database column `RegionPair.category`. It is an integer column, with differen numbers pointing to different kinds of ;atches:
+- `Exact match`, `Partial match`, `Semantic match` and `No match` are stored by the database column `RegionPair.category`. It is an integer column:
 
     |Match name     | DB value |
     |---------------|----------|
-    |Exact match    | 0        |
-    |Partial match  | 1        | 
-    |Semantic match | 2        |
-    |No match       | 3        |
+    |Exact match    | 1        |
+    |Partial match  | 2        | 
+    |Semantic match | 3        |
+    |No match       | 4        |
 
-- `User match` is a match that a user found useful to make, but that is none of the other matches. It is stored by the `RegionPair.category_x` database column, which is an array of user IDs.
+- `User match` is a match that a user found useful to make, but that is none of the other matches. It is stored by the `RegionPair.category_x` database column, which is an array of user IDs. If a uses annotates a region with a `user match`, their ID is added to the array.
+
+3 types of similarities exist. Different types are defined with the database column `RegionPair.similarity_type`. As with categories, it is a column with an integer type, each number pointing to a different similarity:
+- *computed similarities* are the default ones. They are generated using a CV algorithm
+- *manual similarities* are made by hand
+- *propagated similarities* are generated using a propagation algorithm (which is not a computed vision task, but a recursive database query). See below for more info.
+
+|Similarity type | DB value |
+|----------------|----------|
+|Computed        | 1        |
+|Manual          | 2        | 
+|Propagated      | 3        |
+
+### Computed similarity
+
+Computed similarities are the result of a similarity computation between two or more images, using for example a `SegSwap` algorithm. These images must previously have been extracted using a regions extraction algorithm.
+
+### Manual similarities
+
+Manual similarities ar manually added by the user. They do not have a similarity score. 
 
 ### Propagated similarity
 
@@ -54,17 +73,20 @@ $$
 \Rightarrow {img_a} \Leftrightarrow \begin{pmatrix}{img_c}&{img_d}&{img_e}&{img_f}\end{pmatrix}
 $$
 
+The propagated similarities may or may not exist in the database. In the algorithm, we create `RegionPair` objects without saving them to database, and without verifying if those objects exist. They are definitely saved when the user annotates the propagated match (defines what type of match it is, see `RegionPair.category`). If the object aldready exists in the DB, it is saved. Else, the object is updated, setting `RegionPair.similarity_type=3` to indicate it has been propagated.
+
+## Functionalities
+
+TODO image with a screenshot of a Region Row, squares for the different big parts, pills for small functionnalities
+
 ## Data lifecycle of similarities and propagations
 
-Though similarities and propagations are conceptually different, in Svelte components they are treated as similarly as possible: they use the same data structure and components when possible.
+Though similarities and propagations are conceptually different, Django sends to the Svelte components `RegionPair` objects with the same structure. In the Svelte module, they are treated as similarly as possible: all similarities use the same data structure and components when possible.
 
-In the Django database, "normal" similarities are represented as rows of the `RegionPair` table. They are the result of a similarity computation that has been launched by the user. Propagated similarities, on the other hand, may not exist in the database. They are computed everytime they need to be displayed by running recursive SQL queries between rows of `RegionPair`. These queries create relations between images that may or may not exist in the database. When the user annotates a propagated similarity,
-- if the propagated similarity does not exist, it is stored as a new row in the `RegionPair`.
-- else, the matching row is updated by setting  `RegionType.similarity_type=3`: it is now not just a computed similarity, but a propagation.
-
+TODO schema 
 ## Component hierarchy
 
-![similarity component architecture](./img/Similarity.png)
+![similarity component architecture](./img/SimilarityFlow.png)
 
 ## Toolbar: filtering through the displayed similarities
 
