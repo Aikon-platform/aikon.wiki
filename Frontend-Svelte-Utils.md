@@ -1,0 +1,58 @@
+# Svelte Utils
+
+Some tips and tricks for Svelte
+
+## Auto-sync a `store` with `localStorage`
+
+It's easy and it allows to store data to persist when the page is refreshed.
+
+***WARNNG*** this only works if the store stores JSON-ifiable data (strings, lists, numbers, objects, boolean, undefined. See on [MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)). If you try to store other values (like proxies), there WILL BE DATA LOSS.
+
+```js
+import { writable } from 'svelte/store';
+
+const localStorageKey = "myKey";  // the key to access localStorage data
+const defaultData = {};           // if the value is not found in the localStorage. could be anything
+
+// when imitializing the store, it will be popuplated with contents of localStorage (or defaultData if data is not found in localStorage)
+const myStore = writable(JSON.parse(localStorage.getItem(localStorageKey)) || defaultData);
+
+// when the value of myStore is updated, write the ne value to localStorage
+myStore.subsribe((value) => localStorage.setItem(localStorageKey, JSON.stringify(value)))
+```
+
+---
+
+## Track changes in an object
+
+[Watchers](https://vuejs.org/guide/essentials/watchers.html) are a very nice Vue feature that tracks hanges in an object and allows to run a function when a change occurs. This feature sadly misses from Svelte, so we proposed our own implenation in `{svelteRoot}/src/utils.js`. 
+
+**`createNewAndOld`** is a [closure](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures) that allows to track changes in an object. It provides:
+- `set()`: a setter to define a new object
+- `setCompareFn()`: a setter to define a custom comparison function. 
+    - it compares the new object with the previous one, and will return a boolean (`true` if the new and old objects are the same, `false` otherwise)
+    - passing a custom function allows to do a more than just an equality check, depending on the datatype the change tracker will handle, i.e. performng a deep equlity check on arrays.
+    - signature `(any, any) => boolean`. it will receive the newly set object and the previously set object and
+- `get()`: a getter to fetch the most recent value
+- `getNewAndOld()`: returns an array of `[newObject, oldObject]`
+- `same()`: `(void) => boolean`. compares `newObject` and `oldObject` using the user-defined comparison function (or a default one if none was provided) and returns `true` if both objs are the same, `false` otherwise.
+
+```js
+import { createNewAndOld } from "./utils.js";  // assuming you're using the current script is in `src/`
+
+// non-deep equality between 2 arrays `y` and `x`
+const equalArray = (x, y) =>
+    Array.isArray(x) && Array.isArray(y)
+    && x.length===y.length
+    && x.every((e, idx) => e === y[idx]||undefined);
+
+changeTracker = createNewAndOld();
+
+changeTracker.setCompareFn(equalArray);  // set the comparison function
+changeTracker.set([1,2]);                // set the initial value
+changeTracker.get();                     // => `[1,2]`
+changeTracker.set([1,2,3]);              // set a new value
+changeTracker.get();                     // => `[1,2,3]`
+changeTracker.getNewAndOld();            // => `[ [1,2,3], [1,2] ]`
+changeTracker.same();                    // => `false`
+```

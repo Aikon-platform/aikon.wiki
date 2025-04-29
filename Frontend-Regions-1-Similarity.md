@@ -6,6 +6,8 @@ URL: ``
 
 Django Database table: `RegionPair`
 
+---
+
 ## Overview
 
 The similarity view is part of the [Regions webpage](Frontend-Regions-0-Main.md) is more complex and thus stored in its own module, `similarity`. `Similarity.svelte` is the entry point for this module. The module provides:
@@ -13,6 +15,8 @@ The similarity view is part of the [Regions webpage](Frontend-Regions-0-Main.md)
 - a view of all Regions in the of the witness mapped to similarity matches and propagated matches
 - a toolbar to parametrize which similarities are displayed
 - a modal to display similarities
+
+---
 
 ## Concepts: Similarities and the diffent types of similarities
 
@@ -75,18 +79,45 @@ $$
 
 The propagated similarities may or may not exist in the database. In the algorithm, we create `RegionPair` objects without saving them to database, and without verifying if those objects exist. They are definitely saved when the user annotates the propagated match (defines what type of match it is, see `RegionPair.category`). If the object aldready exists in the DB, it is saved. Else, the object is updated, setting `RegionPair.similarity_type=3` to indicate it has been propagated.
 
+---
+
 ## Functionalities
 
-TODO image with a screenshot of a Region Row, squares for the different big parts, pills for small functionnalities
+![Schema of the Similarity module](./img/SimilarityRowAnnotated.png)
 
-## Data lifecycle of similarities and propagations
+- `1`: query image
+- `2`: similarity matches saved to database
+- `3`: propagated matches not yet annotated by the user
+- `4`: add a manual match by the similarity image's ID
+- `5`: single similarity image (`SimilarRegion.svelte`)
+- `6`: annotate a match
+- `7`: copy a similar image's ID (useful to add a manual match)
+- `8`: button to open a modal (`ModalController.svelte`)
+---
 
-Though similarities and propagations are conceptually different, Django sends to the Svelte components `RegionPair` objects with the same structure. In the Svelte module, they are treated as similarly as possible: all similarities use the same data structure and components when possible.
-
-TODO schema 
-## Component hierarchy
+## Component hierarchy and data flow
 
 ![similarity component architecture](./img/SimilarityFlow.png)
+
+Above: simplified schema of the module's architecture
+- in blue are Svelte components, in yellow JS scripts, in green the Django app and database.
+- straight lines between components represents hierarchy
+- dotted lines indicate `fetch` queries to get data from the database
+- lines to and from `similarityStore` indicate that data is fetched and retrieved from the store
+- note: only the most important interactions with the store are indicated
+
+Basically, 
+- `Similarity` wraps `SimilarityToolbar` and `SimilarityPage`. 
+- When parameters in `SimiarityToolbar` are set, the `similarityStore` is updated with the new user-defined filters. If necessary, backend queries are run to fetch similarities from the Django app. 
+- `SimilarityRow` wraps `SimilarityMatches` and `PropagatedMatches`. Those components are passed query images. Theyt run database queries to find similarities. Since all similarities have the same structure (evn propagated), both components wrap the same `SimilarRegions`
+- `SimilarRegions` is passed a promise that resolves to an array of similarity matches. It applies frontend filters to decide which matches should be displayed. 
+- There is one `SimilarRegion` per similarity match. This component contains the buttons to annotate a match. Each time a match is annotated, a `fetch` query is run to the database to write or update data.
+    - Propagations are saved to database when they are annotated. If the propagated match saved corresponds to a pre-existing row in the database, this row is updated.
+- `Region` displays an image, metadata and buttons
+    - One allow to copy the image's ID. 
+    - The other is `ModalController` and allows to open a modal window to view the similarity
+
+---
 
 ## Toolbar: filtering through the displayed similarities
 
