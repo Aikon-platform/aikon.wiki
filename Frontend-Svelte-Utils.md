@@ -6,7 +6,7 @@ Some tips and tricks for Svelte
 
 It's easy and it allows to store data to persist when the page is refreshed.
 
-***WARNNG*** this only works if the store stores JSON-ifiable data (strings, lists, numbers, objects, boolean, undefined. See on [MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify))
+***WARNNG*** this only works if the store stores JSON-ifiable data (strings, lists, numbers, objects, boolean, undefined. See on [MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify)). If you try to store other values (like proxies), there WILL BE DATA LOSS.
 
 ```js
 import { writable } from 'svelte/store';
