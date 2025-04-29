@@ -145,16 +145,17 @@ At each build, the `docker.sh` script will first execute the `init.sh` script
 
 <details>
 <summary>👆Click for details on <code>init.sh</code> script</summary>
+
 The `init.sh` script will (if not already the case):
 - Help you define the environment variables of `front/app/config/.env` (default variable values should be fine)
   - `PROD_URL`: domain name of your application (no `https://`)
-  - `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD`: [Email documentation](../Email-Notification-Setup.md)
+  - `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD`: [Email documentation](../Email-Setup.md)
   - `GEONAMES_USER`: username for geonames created earlier
-  - `HTTP_PROXY` / `HTTPS_PROXY`: proxy settings (see [Proxies](#proxies) for more details)
+  - `HTTP_PROXY` / `HTTPS_PROXY`: proxy settings (see [Proxies](#-proxies) for more details)
 - Then generate `front/docker/.env`
-  - `USERID`: user id from [earlier](#Configure-user)
+  - `USERID`: user id from [earlier](#-configure-user)
   - `DATA_FOLDER`: folder on the host machine where the `web` container will store the media files – it will be created later on by the script
-  - `SSL_KEY` / `SSL_CERTIFICATE`: SSL key and certificate paths from [earlier](#SSL-certificate)
+  - `SSL_KEY` / `SSL_CERTIFICATE`: SSL key and certificate paths from [earlier](#-ssl-certificate)
 - Generate the `cantaloupe.properties` file based on your environment variables
 - Create the log files with correct permissions
 - Create the persistent storage folders with correct permissions: the directory will be mounted as volumes inside the containers
