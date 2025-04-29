@@ -1,15 +1,15 @@
-# Developper guide: the `Regions` view
+# Developer guide: the `Regions` view
 
 The `Regions` view (`<app_name>/aikon/witness/<witness_id>/regions`) is the main page to view the contents of a Witness and the result of vision tasks carried out on it.
 
-It is comprised of:
+It comprises:
 - a Django module (`front/app/regions`) providing an API
 - a Django HTML template (`front/app/webapp/templates/webapp/regions.html`) providing an entry point for the webpage
 - a Svelte module (`front/app/webpack/src/regions`) providing a graphical user interface for the `Regions` view. It is mounted by the Django template and communicates with the Django API.
 
 ---
 
-## Webpage design (visual) and functionnalities overview
+## Webpage design (visual) and functionalities overview
 
 The webpage is divided in 2 parts, vertically:
 - On top is displayed the witness' title and several buttons. These allow run operations on the entire witness, or on all its regions: edit the witness's metadata, select, validate, delete or download regions, or switch to a different regions extraction.
@@ -58,7 +58,7 @@ Directory structure (only directories and entry points ar displayed)
 
 ### regionStore
 
-`regionStore.js` is the store used by the Regions module. It allows to store data outside of a component's context. This reduces the number of `fetch` queries needed to access data: when possible, queries are run when first mounting a component and results are saved in the store; when switching to another component and then switching back to this component, the stored data is served instead of having to re-fetch data.
+`regionStore.js` is the store used by the Regions module. It allows to store data outside a component's context. This reduces the number of `fetch` queries needed to access data: when possible, queries are run when first mounting a component and results are saved in the store; when switching to another component and then switching back to this component, the stored data is served instead of having to re-fetch data.
 
 ### All Regions
 
