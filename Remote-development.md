@@ -140,7 +140,6 @@ You can also download and use the [free version](https://www.jetbrains.com/pycha
     | `Sync folder` | Path to project folder |
     | ✅ | Make sure automatic upload is checked |
 
-    <br>
     ![Window 3 - Python interpreter](img/ssh-interpreter-3.png)
     
 5. Click `Create` and the files from your project should be copied on the remote machine (progress bar at the bottom of the window)
