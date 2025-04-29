@@ -2,16 +2,19 @@
 
 ## Table of contents
 
-> 1. Pre-requisites
+> 1. Machine setup
 > 2. Build
 > 3. `docker` setup
 > 4. Troubleshooting
 
-## Pre-requisites 🧑‍💻
+## Machine setup 🧑‍💻
 When deploying AIKON for the first time, you will need to set up the environment and build the application. 
-This guide will walk you through the necessary steps.
+Unfold the following section to display the guide that will walk you through the necessary steps.
 
-### System requirements
+<details>
+<summary><h3>Pre-requisites</h3></summary>
+
+#### System requirements
 Install is recommended on a machine with Ubuntu >= 22.04 LTS with root access.
 
 You have installed the following packages:
@@ -20,7 +23,7 @@ You have installed the following packages:
 - [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)
 - [Nginx](https://www.digitalocean.com/community/tutorials/how-to-install-nginx-on-ubuntu-22-04)
 
-### Configure user
+#### Configure user
 
 Add the user to the docker group to allow it to run docker commands without sudo:
 ```bash
@@ -31,7 +34,7 @@ id -u ${USER} # Get uid of user
 
 Make note of user uid – you'll need to provide it in `docker/.env` later.
 
-### SSL certificate
+#### SSL certificate
 
 To access the application, you need a domain name. This domain must be accessible through HTTPS.
 You can choose between two options:
@@ -50,7 +53,7 @@ sudo cp <your_domain_name>.pem /etc/ssl/certs/
 
 Make note of these file paths – you'll need to reference them in your environment variables later.
 
-### Git initialization
+#### Git initialization
 
 In order to clone the repository, you need to configure the SSH access to GitHub:
 
@@ -59,15 +62,16 @@ In order to clone the repository, you need to configure the SSH access to GitHub
 - [Add SSH key](https://github.com/settings/ssh/new) to your GitHub account
 - Clone the repository `git clone git@github.com:Aikon-platform/aikon.git`
 
-### External services
+#### External services
 
-#### Geonames
+**Geonames**:
 
 Create a [Geonames](https://www.geonames.org/login) account and activate it.
 
-#### Email
+**Email**:
 
 See [Email documentation](../Email-Notification-Setup.md) for detailed instructions.
+</details>
 
 ## Deploy 🚀
 
@@ -141,8 +145,11 @@ bash docker.sh build
 
 ### Pre-build 🔨
 
-At each build, the `docker.sh` script will first execute the `init.sh` script that will (*if not already the case*):
+At each build, the `docker.sh` script will first execute the `init.sh` script
 
+<details>
+<summary>👆Click for details on <code>init.sh</code> script</summary>
+The `init.sh` script will (if not already the case):
 - Help you define the environment variables of `front/app/config/.env` (default variable values should be fine)
   - `PROD_URL`: domain name of your application (no `https://`)
   - `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD`: [Email documentation](../Email-Notification-Setup.md)
@@ -158,6 +165,7 @@ At each build, the `docker.sh` script will first execute the `init.sh` script th
   - `$DATA_FOLDER/mediafiles` => corresponding to `/data/mediafiles` inside the `web` container
   - `$DATA_FOLDER/sas` => corresponding to `/sas/data` inside the `sas` container
 - Generate various `nginx` configuration files based on your environment variables
+</details>
 
 Once build, you can check that the containers (`docker-web-1`, `docker-nginx-1`, `docker-db-1`, `docker-sas-1`, `docker-cantaloupe-1`, `docker-redis-1`) 
 are correctly created and launched with the following commands:
@@ -394,9 +402,9 @@ DONNÉES
 prune
 - commandes utiles : log, exec,
 
-## Troubleshooting 🐞
+## Troubleshooting 🐛
 
-### Proxy nightmare
+### Proxy nightmare 🐴
 
 If providing proxy URLS inside `docker/.env` (`HTTP_PROXY` / `HTTPS_PROXY`) wasn't enough to build the application, for instance:
 - system packages / pip dependencies not downloading when building a container
@@ -406,45 +414,47 @@ If providing proxy URLS inside `docker/.env` (`HTTP_PROXY` / `HTTPS_PROXY`) wasn
 
 You can try several of these options:
 
-1. Use IP of the proxy server instead of the hostname
-   1. If proxy URL is `http://proxy.example.com:3128`
-       ```bash
-       nslookup proxy.example.com
-       # Look for Non-authoritative answer > Address
-       ```
-   2. Use the IP address instead of the hostname in `front/app/config/.env` file
-       ```bash
-       #HTTP_PROXY=http://proxy.example.com:3128
-       HTTP_PROXY=http://123.456.789.012:3128
-       #HTTPS_PROXY=http://proxy.example.com:3128
-       HTTPS_PROXY=http://123.456.789.012:3128
-       ```
+#### Use IP of the proxy server instead of the hostname
+1. If proxy URL is `http://proxy.example.com:3128`
+    ```bash
+    nslookup proxy.example.com
+    # Look for Non-authoritative answer > Address
+    ```
+2. Use the IP address instead of the hostname in `front/app/config/.env` file
+    ```bash
+    #HTTP_PROXY=http://proxy.example.com:3128
+    HTTP_PROXY=http://123.456.789.012:3128
+    #HTTPS_PROXY=http://proxy.example.com:3128
+    HTTPS_PROXY=http://123.456.789.012:3128
+    ```
     
-2. Configure Docker service to use proxy
-    1. Inside `/etc/systemd/system/docker.service.d/http-proxy.conf`, add the following sections:
-       ```bash
-       [Service]
-       Environment="HTTP_PROXY=http://123.456.789.012:3128" 
-       Environment="HTTPS_PROXY=http://123.456.789.012:3128"
-       ```
-    2. Add to `/etc/docker/daemon.json`
-        ```bash
-       {
-           "proxies": {
-               "http-proxy": "http://proxy.enpc.fr:3128",
-               "https-proxy": "http://proxy.enpc.fr:3128",
-               "no-proxy": "localhost,127.0.0.1,172.16.0.0/16,172.17.0.0/16,192.168.0.0/16,10.0.0.0/8"
-           },
-           "dns": ["8.8.8.8", "8.8.4.4"],
-           "registry-mirrors": ["https://registry.docker-cn.com"]
-       }
-       ```
-    3. Restart Docker service
-       ```bash
-       sudo systemctl daemon-reload
-       sudo systemctl restart docker
-       ```
-   
+#### Configure Docker service to use proxy
+1. Inside `/etc/systemd/system/docker.service.d/http-proxy.conf`, add the following sections:
+   ```bash
+   [Service]
+   Environment="HTTP_PROXY=http://123.456.789.012:3128" 
+   Environment="HTTPS_PROXY=http://123.456.789.012:3128"
+   ```
+2. Add to `/etc/docker/daemon.json`
+    ```bash
+   {
+       "proxies": {
+           "http-proxy": "http://proxy.enpc.fr:3128",
+           "https-proxy": "http://proxy.enpc.fr:3128",
+           "no-proxy": "localhost,127.0.0.1,172.16.0.0/16,172.17.0.0/16,192.168.0.0/16,10.0.0.0/8"
+       },
+       "dns": ["8.8.8.8", "8.8.4.4"],
+       "registry-mirrors": ["https://registry.docker-cn.com"]
+   }
+   ```
+3. Restart Docker service
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl restart docker
+   ```
+
+### 
+
 in dockerfile of SAS and web
 ENV http_proxy=http://195.221.193.15:3128
 ENV https_proxy=http://195.221.193.15:3128
@@ -457,6 +467,9 @@ RUN echo 'Acquire::http::Proxy "http://195.221.193.15:3128";' > /etc/apt/apt.con
     echo 'Acquire::https::Proxy "http://195.221.193.15:3128";' >> /etc/apt/apt.conf.d/proxy.conf && \
     echo 'Acquire::CompressionTypes::Order:: "gz";' > /etc/apt/apt.conf.d/99disable-compressors && \
     echo 'APT::Get::AllowUnauthenticated "true";' >> /etc/apt/apt.conf.d/99disable-compressors
+
+
+front/sas/src/main/java/uk/org/llgc/annotation/store/StoreConfig.java
 
 RUN mkdir -p /root/.m2 && \
     echo '<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0" \
@@ -476,7 +489,6 @@ RUN mkdir -p /root/.m2 && \
 Pull repo manually
 docker pull ubuntu:22.04
 
-
-Postgres version
+### Postgres version 🐘
 
 - trouble shoot : cas de migration sur différentes version de postgres
