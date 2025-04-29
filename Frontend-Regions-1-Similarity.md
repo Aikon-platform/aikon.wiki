@@ -93,6 +93,7 @@ The propagated similarities may or may not exist in the database. In the algorit
 - `6`: annotate a match
 - `7`: copy a similar image's ID (useful to add a manual match)
 - `8`: button to open a modal (`ModalController.svelte`)
+
 ---
 
 ## Component hierarchy and data flow
@@ -120,5 +121,4 @@ Basically,
 ---
 
 ## Toolbar: filtering through the displayed similarities
-
 
