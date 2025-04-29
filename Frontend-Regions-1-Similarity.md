@@ -14,23 +14,42 @@ The similarity view is part of the [Regions webpage](Frontend-Regions-0-Main.md)
 - a toolbar to parametrize which similarities are displayed
 - a modal to display similarities
 
-## Concepts: Similarities and propagated similarities
+## Concepts: Similarities and the diffent types of similarities
 
-### Similarity
+### Similarities in general
 
-Similarity matches are the result of a similarity computation between two or more images, using for example a `SegSwap` algorithm. These images must previously have been extracted using a regions extraction algorithm.
+Similarities are a match between 2 images (named $img_a$ and $img_b$ for convenience). In the database, this relationship is undirected: ${img_a} \leftrightarrow {img_b}$ is equivalent to ${img_b} \leftrightarrow {img_a}$. In the frontend, a similarity is a relationship between a `query image` and a `similarity image`. The `query image`'s name is used to run a database query which returns one or more similarities.
 
 Similarities can be annotated into categories: `Exact match`, `Partial match`, `Semantic match`, `No match`, `User match`. In database terms, 
-- `Exact match`, `Partial match`, `Semantic match` and `No match` are stored by the database column `RegionPair.category`. It is an integer column, with differen numbers pointing to different kinds of ;atches:
+- `Exact match`, `Partial match`, `Semantic match` and `No match` are stored by the database column `RegionPair.category`. It is an integer column:
 
     |Match name     | DB value |
     |---------------|----------|
-    |Exact match    | 0        |
-    |Partial match  | 1        | 
-    |Semantic match | 2        |
-    |No match       | 3        |
+    |Exact match    | 1        |
+    |Partial match  | 2        | 
+    |Semantic match | 3        |
+    |No match       | 4        |
 
-- `User match` is a match that a user found useful to make, but that is none of the other matches. It is stored by the `RegionPair.category_x` database column, which is an array of user IDs.
+- `User match` is a match that a user found useful to make, but that is none of the other matches. It is stored by the `RegionPair.category_x` database column, which is an array of user IDs. If a uses annotates a region with a `user match`, their ID is added to the array.
+
+3 types of similarities exist. Different types are defined with the database column `RegionPair.similarity_type`. As with categories, it is a column with an integer type, each number pointing to a different similarity:
+- *computed similarities* are the default ones. They are generated using a CV algorithm
+- *manual similarities* are made by hand
+- *propagated similarities* are generated using a propagation algorithm (which is not a computed vision task, but a recursive database query). See below for more info.
+
+|Similarity type | DB value |
+|----------------|----------|
+|Computed        | 1        |
+|Manual          | 2        | 
+|Propagated      | 3        |
+
+### Computed similarity
+
+Computed similarities are the result of a similarity computation between two or more images, using for example a `SegSwap` algorithm. These images must previously have been extracted using a regions extraction algorithm.
+
+### Manual similarities
+
+Manual similarities have been manually added by the user. 
 
 ### Propagated similarity
 
@@ -53,6 +72,10 @@ $$
 $$
 \Rightarrow {img_a} \Leftrightarrow \begin{pmatrix}{img_c}&{img_d}&{img_e}&{img_f}\end{pmatrix}
 $$
+
+## Functionalities
+
+TODO image with a screenshot of a Region Row, squares for the different big parts, pills for small functionnalities
 
 ## Data lifecycle of similarities and propagations
 
