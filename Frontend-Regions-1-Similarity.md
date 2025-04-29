@@ -6,6 +6,8 @@ URL: ``
 
 Django Database table: `RegionPair`
 
+---
+
 ## Overview
 
 The similarity view is part of the [Regions webpage](Frontend-Regions-0-Main.md) is more complex and thus stored in its own module, `similarity`. `Similarity.svelte` is the entry point for this module. The module provides:
@@ -13,6 +15,8 @@ The similarity view is part of the [Regions webpage](Frontend-Regions-0-Main.md)
 - a view of all Regions in the of the witness mapped to similarity matches and propagated matches
 - a toolbar to parametrize which similarities are displayed
 - a modal to display similarities
+
+---
 
 ## Concepts: Similarities and the diffent types of similarities
 
@@ -75,18 +79,36 @@ $$
 
 The propagated similarities may or may not exist in the database. In the algorithm, we create `RegionPair` objects without saving them to database, and without verifying if those objects exist. They are definitely saved when the user annotates the propagated match (defines what type of match it is, see `RegionPair.category`). If the object aldready exists in the DB, it is saved. Else, the object is updated, setting `RegionPair.similarity_type=3` to indicate it has been propagated.
 
+---
+
 ## Functionalities
 
-TODO image with a screenshot of a Region Row, squares for the different big parts, pills for small functionnalities
+![Schema of the Similarity module](./img/SimilarityRowAnnotated.png)
+
+- `1`: query image
+- `2`: similarity matches saved to database
+- `3`: propagated matches not yet annotated by the user
+- `4`: add a manual match by the similarity image's ID
+- `5`: single similarity image (`SimilarRegion.svelte`)
+- `6`: annotate a match
+- `7`: copy a similar image's ID (useful to add a manual match)
+- `8`: button to open a modal (`ModalController.svelte`)
+
+---
 
 ## Data lifecycle of similarities and propagations
 
 Though similarities and propagations are conceptually different, Django sends to the Svelte components `RegionPair` objects with the same structure. In the Svelte module, they are treated as similarly as possible: all similarities use the same data structure and components when possible.
 
 TODO schema 
+
+---
+
 ## Component hierarchy
 
 ![similarity component architecture](./img/SimilarityFlow.png)
+
+---
 
 ## Toolbar: filtering through the displayed similarities
 
