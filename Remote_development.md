@@ -5,9 +5,7 @@
 
 # 1️⃣ SSH config
 
-<aside>
-🎯 <b>GOAL</b>: create a SSH tunnel to access remote machine via proxy server
-</aside>
+> 🎯 **GOAL**: create a SSH tunnel to access remote machine via proxy server
 
 1. Create or open `nano ~/.ssh/config` (modify values between `<...>` with your own):
     ```bash
@@ -29,15 +27,11 @@
     `LocalForward` allows to access locally with `localhost:<local-port>` the process running on `<remote-port>` on the GPU
     If several terminal sessions are opened on your computer, only the first one will be bound the remote port
 
-<aside>
-🎉 You should now be able to connect with your password using <code>ssh <gpu></code>
-</aside>
+> 🎉 You should now be able to connect with your password using `ssh <gpu>`
 
 # 2️⃣ SSH keys
 
-<aside>
-🎯 <b>GOAL</b>: remove the need to enter the password to connect in SSH
-</aside>
+> 🎯 **GOAL**: remove the need to enter the password to connect in SSH
 
 1. Check if you already have a public key (`cat ~/.ssh/id_ed25519.pub`) or create a new SSH key pair
     ```bash
@@ -56,15 +50,11 @@
     cat ~/.ssh/id_ed25519.pub | ssh <gpu> "cat >> ~/.ssh/authorized_keys"
     ```
 
-<aside>
-🎉 You should now be able to connect with <code>ssh <gpu></code>
-</aside>
+> 🎉 You should now be able to connect with `ssh <gpu>`
 
 # 3️⃣ Add SSH remote key to Github (optional)
 
-<aside>
-🎯 <b>GOAL</b>: allow cloning repository from GitHub with SSH
-</aside>
+> 🎯 **GOAL**: allow cloning repository from GitHub with SSH
 
 1. Connect to GPU
     ```bash
@@ -81,18 +71,16 @@
 4. Go to GitHub > Settings > SSH and GPG keys > [New](https://github.com/settings/ssh/new)
 5. Paste the public key content
 
-<aside>
-🎉 You should now be able to clone the repository and install the application on GPU:
-<pre>
-git clone git@github.com:Aikon-platform/aikon.git
-cd aikon
-bash setup.sh # you need to define <local-port> to be the same as FRONT_PORT
-</pre>
-You can now run the application on GPU and access it from your browser at <code>localhost:<local-port></code>
-<pre>
-bash run.sh
-</pre>
-</aside>
+> 🎉 You should now be able to clone the repository and install the application on GPU:
+> ```bash
+> git clone git@github.com:Aikon-platform/aikon.git
+> cd aikon
+> bash setup.sh # you need to define <local-port> to be the same as FRONT_PORT
+> ```
+> You can now run the application on GPU and access it from your browser at `localhost:<local-port>`
+> ```bash
+> bash run.sh
+> ```
 
 # 4️⃣ Configure PyCharm to work remotely
 
@@ -109,9 +97,7 @@ with a Python interpreter configured on your GPU.
 
 # Configure PyCharm to work remotely
 
-<aside>
-🎯 <b>GOAL</b>:  *code locally, execute remotely*
-</aside>
+🎯 **GOAL**:  *code locally, execute remotely*
 
 <aside>
 ⏪ **PREREQUISITES**
