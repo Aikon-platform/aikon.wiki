@@ -26,14 +26,16 @@ In the Django database, "normal" similarities are represented as rows of the `Re
 
 ##### Propagation
 
-`Propagated matches allow to find similarities between documents automatically, without comparing them using a similarity algorithm. This is done by recursively propagating exact matches to a query image. If a query image has an exact match to an image in another document, and this other image has exact matches to other images in other documents, then the query image is matched to all of these exact matches.
+Propagated matches allow to find similarities between documents automatically, without comparing them using a similarity algorithm. This is done by recursively propagating exact matches to a query image. If a query image has an exact match to an image in another document, and this other image has exact matches to other images in other documents, then the query image is matched to all of these exact matches.
+
+Given $\leftrightarrow$ a normal similarity between two images and $\Leftrightarrow$ a propagated similarity, the logic behind propagated similarities is:
 
 $$
-{img_a} \Leftrightarrow \begin{pmatrix}{img_b}\end{pmatrix}
+{img_a} \leftrightarrow \begin{pmatrix}{img_b}\end{pmatrix}
 $$
 
 $$
-{img_b} \Leftrightarrow \begin{pmatrix}{img_c}&{img_d}\end{pmatrix}
+{img_b} \leftrightarrow \begin{pmatrix}{img_c}&{img_d}\end{pmatrix}
 $$
 
 $$
