@@ -93,20 +93,29 @@ The propagated similarities may or may not exist in the database. In the algorit
 - `6`: annotate a match
 - `7`: copy a similar image's ID (useful to add a manual match)
 - `8`: button to open a modal (`ModalController.svelte`)
-
 ---
 
-## Data lifecycle of similarities and propagations
-
-Though similarities and propagations are conceptually different, Django sends to the Svelte components `RegionPair` objects with the same structure. In the Svelte module, they are treated as similarly as possible: all similarities use the same data structure and components when possible.
-
-TODO schema 
-
----
-
-## Component hierarchy
+## Component hierarchy and data flow
 
 ![similarity component architecture](./img/SimilarityFlow.png)
+
+Above: simplified schema of the module's architecture
+- in blue are Svelte components, in yellow JS scripts, in green the Django app and database.
+- straight lines between components represents hierarchy
+- dotted lines indicate `fetch` queries to get data from the database
+- lines to and from `similarityStore` indicate that data is fetched and retrieved from the store
+- note: only the most important interactions with the store are indicated
+
+Basically, 
+- `Similarity` wraps `SimilarityToolbar` and `SimilarityPage`. 
+- When parameters in `SimiarityToolbar` are set, the `similarityStore` is updated with the new user-defined filters. If necessary, backend queries are run to fetch similarities from the Django app. 
+- `SimilarityRow` wraps `SimilarityMatches` and `PropagatedMatches`. Those components are passed query images. Theyt run database queries to find similarities. Since all similarities have the same structure (evn propagated), both components wrap the same `SimilarRegions`
+- `SimilarRegions` is passed a promise that resolves to an array of similarity matches. It applies frontend filters to decide which matches should be displayed. 
+- There is one `SimilarRegion` per similarity match. This component contains the buttons to annotate a match. Each time a match is annotated, a `fetch` query is run to the database to write or update data.
+    - Propagations are saved to database when they are annotated. If the propagated match saved corresponds to a pre-existing row in the database, this row is updated.
+- `Region` displays an image, metadata and buttons
+    - One allow to copy the image's ID. 
+    - The other is `ModalController` and allows to open a modal window to view the similarity
 
 ---
 
