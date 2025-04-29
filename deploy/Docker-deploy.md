@@ -4,7 +4,7 @@
 
 > 1. Pre-requisites
 > 2. Build
-> 3. `docker-compose` content
+> 3. `docker` setup
 > 4. Troubleshooting
 
 ## Pre-requisites 🧑‍💻
@@ -22,16 +22,6 @@ You have installed the following packages:
 
 ### Configure user
 
-It is preferable to create a specific user for the application.
-```bash
-DOCKER_USER=<app-username>
-
-sudo useradd -m $DOCKER_USER # Create user
-sudo passwd $DOCKER_USER # Set password
-sudo usermod -aG sudo $DOCKER_USER # Add user to sudo group
-sudo -iu $DOCKER_USER # Connect as docker user
-```
-
 Add the user to the docker group to allow it to run docker commands without sudo:
 ```bash
 sudo usermod -aG docker $USER # add user to docker group
@@ -41,19 +31,22 @@ id -u ${USER} # Get uid of user (to be used in docker/.env)
 
 ### SSL certificate
 
-Choose a domain name for your server. You can use a subdomain of an existing domain or register a new one.
+To access the application, you need a domain name. This domain must be accessible through HTTPS.
+You can choose between two options:
+1. **Server directly exposed**: the nginx service on the host machine receives direct requests from the internet
+2. **Reverse proxy**: the nginx service on the host machine is itself behind another reverse proxy, SSL termination happens at the upstream proxy
 
-**Server directly exposed**
-To ensure secure communication, you need to [obtain an SSL certificate for your domain](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-20-04).
-Save the SSL key and SSL certification inside `/etc/ssl/`, for instance:
+Contact your system administrator to determine which option is best for your environment.
+
+If you choose direct server exposure, you'll need [to obtain an SSL certificate for your domain](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-20-04).
+After obtaining your certificate, save the SSL key and certificate files to appropriate locations:
 
 ```
-echo "<your_ssl_key>" >> /etc/ssl/private/<your_domaine_name>.key
-echo "<your_ssl_cert>" >> /etc/ssl/certs/<your_domaine_name>.<pem/cer>
+sudo cp <your_domain_name>.key /etc/ssl/private/
+sudo cp <your_domain_name>.pem /etc/ssl/certs/
 ```
 
-**Reverse proxy**
-You can also use a reverse-proxy configuration, where the server is not directly exposed to the internet, thus do not need an SSL certificate.
+Make note of these file paths – you'll need to reference them in your environment variables later.
 
 ### Git initialization
 
@@ -64,9 +57,68 @@ In order to clone the repository, you need to configure the SSH access to GitHub
 - [Add SSH key](https://github.com/settings/ssh/new) to your GitHub account
 - Clone the repository `git clone git@github.com:Aikon-platform/aikon.git`
 
-## Build ⚒️
+## Deploy 🚀
 
-### Docker
+> Once everything is set up, only this section is relevant for deploying the application.
+
+<details>
+  <summary><h3>Code update 🔍</h3></summary>
+
+Before updating your application code, follow these steps to ensure a smooth update process:
+
+<h4>Check code difference</h4>
+
+To easily view changes between your local code and the remote repository before pulling, you can add the following 
+alias to your `~/.bashrc` file by running the command below:
+
+```bash
+cat << 'EOF' >> ~/.bashrc && source ~/.bashrc
+function git_branch() {
+    if [ -d .git ] || git rev-parse --git-dir > /dev/null 2>&1; then
+        local branch_name=$(git branch 2>/dev/null | grep '^*' | colrm 1 2)
+
+        if [ -n "$branch_name" ]; then
+            echo "$branch_name"
+        fi
+    fi
+}
+
+alias gdiff='git fetch && git diff $(git_branch) origin/$(git_branch) -- ":(exclude)**/static/svelte/**"'
+EOF
+```
+
+After adding this, you can run `gdiff` in your project directory to preview incoming changes.
+
+<h4>Create a backup branch</h4>
+
+If the changes look reasonable, create a backup branch of your current production code:
+
+```bash
+# Replace <your_prod_branch> with the name of your actual branch name
+PROD_BRANCH=<your_prod_branch_name>
+
+# delete the legacy branch if it already exists
+git branch -d $PROD_BRANCH_legacy
+
+# create a new branch with the current code
+git switch -c $PROD_BRANCH_legacy
+
+# push the backup branch to the remote repository
+git push -u origin $PROD_BRANCH_legacy
+```
+
+Then, you can switch back to the main branch and pull the latest changes:
+
+```bash
+git switch $PROD_BRANCH
+git pull
+```
+
+You can also back up your data (database, mediafiles and annotations): see [Data Backup section]() for further instructions.
+The code changes won't take effect until you rebuild your Docker containers
+</details>
+
+### Build ⚒️
 
 To build the application, you can run the following script:
 
@@ -75,9 +127,13 @@ cd aikon/front/docker
 bash docker.sh build
 ```
 
-At each build, the script will execute the `init.sh` script that will (*if not already the case*):
+### Pre-build 🔨
 
-- Help you define the environment variables of `front/app/config/.env` and `front/docker/.env`
+At each build, the `docker.sh` script will first execute the `init.sh` script that will (*if not already the case*):
+
+- Help you define the environment variables of `front/app/config/.env`
+  - `EMAIL_HOST` TODO
+- Then generate `front/docker/.env`
 - Generate the `cantaloupe.properties` file based on your environment variables
 - Create the log files with correct permissions
 - Create the persistent storage directories for the application (`$DATA_DIR/mediafiles`, `$DATA_DIR/sas`) with correct permissions
@@ -94,7 +150,7 @@ docker logs $CONTAINER_NAME
 curl -i localhost:$NGINX_PORT/test
 ```
 
-### Post-build
+### Post-build 🔧
 
 Once built, few commands might be useful to complete setup of the application:
 ```bash
@@ -137,7 +193,7 @@ Other configurations are generated by default:
 - `docker/nginx_reverse_proxy.conf`: if your host is itself behind a reverse proxy
 - `docker/nginx_ssl.conf`: to handle external traffic directly with docker nginx container
 
-## `docker-compose` content 📦
+## `docker` setup 📦
 
 ### Proxies, volumes and network
 ```yml
@@ -298,7 +354,16 @@ networks:
 DONNÉES
 - mediafiles : interne / externe
 - sas : interne / externe
+- database
 - comment faire un backup / mettre une crontab
 
+### Useful commands
+```bash
+```
+
+prune
 - commandes utiles : log, exec,
+
+## Troubleshooting 🐞
+
 - trouble shoot : cas de migration sur différentes version de postgres

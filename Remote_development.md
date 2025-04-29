@@ -1,9 +1,9 @@
 # Developing locally / running remotely
 
-> Some features of AIKON are only available on GPU machines (e.g. vectorization, SegSwap similarity, line extraction).
-> To enable all features during development, you can run your code on a remote GPU machine (e.g. passerelle) while coding locally.
+Some features of AIKON are only available on GPU machines (e.g. vectorization, SegSwap similarity, line extraction).
+To enable all features during development, you can run your code on a remote GPU machine (e.g. passerelle) while coding locally.
 
-# 1️⃣ SSH config
+## 1️⃣ SSH config
 
 > 🎯 **GOAL**: create a SSH tunnel to access remote machine via proxy server
 
@@ -29,7 +29,7 @@
 
 > 🎉 You should now be able to connect with your password using `ssh <gpu>`
 
-# 2️⃣ SSH keys
+## 2️⃣ SSH keys
 
 > 🎯 **GOAL**: remove the need to enter the password to connect in SSH
 
@@ -52,7 +52,7 @@
 
 > 🎉 You should now be able to connect with `ssh <gpu>`
 
-# 3️⃣ Add SSH remote key to Github (optional)
+## 3️⃣ Add SSH remote key to Github (optional)
 
 > 🎯 **GOAL**: allow cloning repository from GitHub with SSH
 
@@ -60,7 +60,7 @@
     ```bash
     ssh <gpu>
     ```
-2. Create SSH key pair on remote
+2. Create an SSH key pair on remote
     ```bash
     ssh-keygen -t ed25519
     ```
@@ -82,98 +82,93 @@
 > bash run.sh
 > ```
 
-# 4️⃣ Configure PyCharm to work remotely
+## 4️⃣ Configure PyCharm to work remotely
 
-<aside>
-📣 **Disclaimer**
+> 🎯 **GOAL**: code locally, execute remotely
 
-In this tutorial, you will learn to configure Pycharm to synchronize one of your local project on a remote server: 
-you code on your computer and Pycharm `scp` automatically the files. Notebooks can be run directly from your IDE 
-with a Python interpreter configured on your GPU.
+You can use [VScode](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack) 
+or Pycharm to work on remote machine. 
 
-> 💰 You can get free JetBrains licence (Pycharm Professional Edition and more) 
-> by applying for [Student & Teachers educational licence](https://www.jetbrains.com/shop/eform/students)
-</aside>
+This tutorial will focus on Pycharm: you will learn to configure Pycharm to synchronize one of your local projects 
+on a remote server: you code on your computer and Pycharm `scp` automatically the files.
 
-# Configure PyCharm to work remotely
+To summarize:
+- you run the application on the remote machine
+- you code on your local machine
+- you access the remote application on your browser with `localhost:<local-port>`
 
-🎯 **GOAL**:  *code locally, execute remotely*
+### Install Pycharm
 
-<aside>
-⏪ **PREREQUISITES**
-1️⃣ Having the SSH tunnel to the remote machine configured
-2️⃣ Having PyCharm installed
+You can get free JetBrains licence (Pycharm Professional Edition and more) by applying 
+for [Student & Teachers educational licence](https://www.jetbrains.com/shop/eform/students).
 
-[SSH configuration](https://www.notion.so/SSH-configuration-787e8e18171b4459ae73156d4989818d?pvs=21)
+You can also download and use the [free version](https://www.jetbrains.com/pycharm/download/).
 
-</aside>
+### Create remote directory for the app
 
-## Optional: create remote project folder
+1. Connect to remote machine
+    ```bash
+    ssh <gpu>
+    ```
+2. Create project folder on remote
+    ```bash
+    mkdir aikon-dev
+    ```
+3. Create virtual environment
+    ```bash
+    cd aikon-dev
+    python3.10 -m venv venv
+    ```
 
-Connect to GPU
+### Configure python interpreter for Pycharm project
 
-```bash
-ssh **<gpu-hostname>**
-```
-
-Create project folder
-
-```bash
-mkdir **<project-name>**
-```
-
-Create virtual environment
-
-```bash
-cd **<project-name>**
-python3.**xx** -m venv venv
-```
-
-## Configure python interpreter on SSH
-
-1. Open the project in PyCharm that you want to duplicate on the remote machine
-2. Go to `Pycharm` > `Settings`
-3. In the sidebar select `Project` > `Python interpreter`
+1. Create a new project in Pycharm by cloning repository (`Pycharm` > Clone repository) or with command line
+   ```bash
+   git clone git@github.com:Aikon-platform/aikon.git
+   ```
+2. In the lower right corner of the window, select `Add interpreter` > `On SSH…`
+    ![Add python interpreter](img/python-interpreter.png)
     
-    ![Capture d’écran 2024-06-06 à 22.48.46.png](https://prod-files-secure.s3.us-west-2.amazonaws.com/99fd20a9-625b-4c2f-870e-bd2f0691009e/fb4df53d-ae02-4177-a3e4-df641425b060/9d30a160-b8be-4533-a5f2-ae3779620efa.png)
-    
-4. Python interpreter > `Add interpreter` > `On SSH…`
-    
-    ![Capture d’écran 2024-06-06 à 22.50.38.png](https://prod-files-secure.s3.us-west-2.amazonaws.com/99fd20a9-625b-4c2f-870e-bd2f0691009e/3369599c-fe98-4ef2-abc1-7f9a66a41231/Capture_decran_2024-06-06_a_22.50.38.png)
-    
-5. Connect to SSH server
-    
-    ![Capture d’écran 2024-06-06 à 22.52.47.png](https://prod-files-secure.s3.us-west-2.amazonaws.com/99fd20a9-625b-4c2f-870e-bd2f0691009e/18ef368e-05ea-4517-84b4-19264bcbb7cc/ee256d53-8343-4978-b602-94aad0a2f9d4.png)
-    
-6. Configure python interpreter (here for a python environment)
-⚠️ **No trailing slash at the end of paths**
-    
-    
+3. Connect to SSH server
+    ![Window 1 - Python interpreter](img/ssh-interpreter-1.png)
+    ![Window 2 - Python interpreter](img/ssh-interpreter-2.png)
+
+4. Configure python interpreter (here for a python environment) ⚠️ **No trailing slash at the end of paths**
     | `Location` | Remote path to virtual environment (cuda / pip) |
     | --- | --- |
-    | `Base interpreter` | Remote path to python executable
-    `python -c "import sys;print(sys.executable)"` |
+    | `Base interpreter` | Remote path to python executable `python -c "import sys;print(sys.executable)"` |
     | `Sync folder` | Path to project folder |
-    | ✅  | Make sure automatic upload is checked |
+    | ✅ | Make sure automatic upload is checked |
     
-    ![Capture d’écran 2024-06-06 à 22.57.59.png](https://prod-files-secure.s3.us-west-2.amazonaws.com/99fd20a9-625b-4c2f-870e-bd2f0691009e/998a2731-5984-4895-99a7-c7f49e833dc2/52d265c0-5999-4db3-be83-0252a2564eae.png)
+    ![Window 3 - Python interpreter](img/ssh-interpreter-3.png)
     
-7. Click `Create` and the files from your project should be duplicated on the remote machine
+5. Click `Create` and the files from your project should be copied on the remote machine (progress bar at the bottom of the window)
 
-# Working locally on remote machine
+### Working locally on remote machine
 
 > The project file structure should now be synchronized to the remote folder, thus any modification done locally should be mirrored to the distant folder
-⚠️ Modifications are synchronized only when the file is saved, thus, if files are modified using `git pull` or `scp` for instance, changes will not be dispatched
-> 
+> ⚠️ Modifications are synchronized only when the file is saved, thus, if files are modified using `git pull` or `scp` for instance, changes will not be dispatched
 
-## Remote terminal
+You can now open a terminal session on the distant server by clicking in the bottom menu on `Terminal` >
+then on the upper part of the terminal window `New Predefined Session` 🔽 > Select the SSH session that you want
+![New terminal session on SSH](img/ssh-terminal.png)
 
-1. You can now open a terminal session on the distant server by clicking in the bottom menu on `Terminal` > then on the upper part of the terminal window `New Predefined Session` 🔽 > Select the SSH session that you want
-    
-    ![Capture d’écran 2024-06-06 à 23.09.41.png](https://prod-files-secure.s3.us-west-2.amazonaws.com/99fd20a9-625b-4c2f-870e-bd2f0691009e/c323967d-eeb6-4a1c-9390-df1ce4c1ffb3/ec2437ac-71ea-4a23-b38c-703b3ff50ac5.png)
-    
-2. You might land on the root of the distant machine, so move to the application folder
-    
-    ```bash
-    cd **<project-name>**
-    ```
+```
+cd aikon-dev
+bash setup.sh
+bash run.sh
+```
+
+When you want to retrieve some modifications made on the remote machine (.env files, uploaded mediafiles, task results, etc.):
+```bash
+# in your local pycharm terminal
+
+# .env file
+scp <gpu>:~/aikon-dev/front/app/config/.env front/app/config/
+
+# mediafiles
+scp -r <gpu>:~/aikon-dev/front/app/mediafiles front/app/
+
+# task results (e.g. similarity)
+scp -r <gpu>:~/aikon-dev/api/data/similarity/results api/data/similarity/
+```
