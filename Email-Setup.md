@@ -80,4 +80,87 @@ ADMINS = [(f"{APP_NAME} admin", ADMIN_EMAIL)]
 ```
 
 ## Implementation: [`treatment.py`](https://github.com/Aikon-platform/aikon/blob/main/front/app/webapp/models/treatment.py)
-The email notification functionalities are linked to the `Treatment` class
+The email notification functionalities are linked to the [`Treatment` model](https://github.com/Aikon-platform/aikon/blob/d6f0607174e91affb73084accf6c522ba5c93dee/front/app/webapp/models/treatment.py#L47). For each treatment instance, the user can request an email notification through a boolean field.
+
+```python
+class Treatment(AbstractSearchableModel):
+    class Meta:
+    ...
+    notify_email = models.BooleanField(
+        default=True,
+        verbose_name=get_name("notify_email"),
+        blank=True,
+        help_text="Send an email when the task is finished"
+        if APP_LANG == "en"
+        else "Envoyer un email lorsque la tâche est terminée",
+    )
+```
+
+This information is circulated as a parameter of the request sent to the API, and returned to the front with the task results. After the [results are processed](https://github.com/Aikon-platform/aikon/blob/d6f0607174e91affb73084accf6c522ba5c93dee/front/app/webapp/models/treatment.py#L300), this information is used to send an email to the user if requested, with either [a success or an error message](https://github.com/Aikon-platform/aikon/blob/d6f0607174e91affb73084accf6c522ba5c93dee/front/app/webapp/models/treatment.py#L328).
+
+```python
+def on_task_success(self, data, request=None):
+        """
+        Handle the end of the task
+        """
+        self.terminate_task(
+            "SUCCESS", message=data.get("message"), notify=data.get("notify")
+        )
+
+        if request:
+            flash_msg = (
+                f"The requested task was completed.\n{data.get('message', '')}"
+                if APP_LANG == "en"
+                else f"La tâche demandée a été complétée.\n{data.get('message', '')}"
+            )
+            messages.warning(request, flash_msg)
+
+    def on_task_error(
+        self, data, request=None, exception: Exception = None, completed=True
+    ):
+        """
+        Handle the end of the task
+        """
+        log(data.get("error", "Unknown error"), exception=exception)
+
+        if completed:
+            self.terminate_task(
+                "ERROR",
+                error=data.get("error", "Unknown error"),
+                notify=data.get("notify"),
+            )
+
+        if request:
+            flash_msg = (
+                f"The requested task encountered an error during execution."
+                f"\n{data.get('error', 'Unknown error')}"
+                if APP_LANG == "en"
+                else f"La tâche demandée a rencontré une erreur lors de son exécution."
+                f"\n{data.get('error', 'Unknown error')}"
+            )
+            messages.warning(request, flash_msg)
+```
+
+The content of the email is defined in the [`terminate_task()` method](https://github.com/Aikon-platform/aikon/blob/d6f0607174e91affb73084accf6c522ba5c93dee/front/app/webapp/models/treatment.py#L369). It provides information on the treatment (type, id number), and provides the users with the error message if the treatment exited with an error.
+
+```python
+msg = f"\n\nMessage: {error or message}." if (error or message) else ""
+email = (
+    f"Dear {APP_NAME.upper()} user,\n\n"
+    f"The {self.task_type} task (#{self.id}) you requested on the {APP_NAME.upper()} platform "
+    f"was completed with the status {self.status}.{msg}"
+    f"\n\nBest,\nthe {APP_NAME.upper()} team."
+)
+```
+
+The email is sent using the `send_mail()` function from Django email package. The email is sent to the email address of the user who requested the treatment, from the `CONTACT_MAIL` defined in the settings.
+
+```python
+send_mail(
+    f"[{APP_NAME.upper()} {self.task_type}] Task {self.status.lower()}",
+    email,
+    CONTACT_MAIL,
+    [self.requested_by.email],
+    fail_silently=False,
+)
+```
