@@ -74,7 +74,7 @@ In order to clone the repository, you need to configure the SSH access to GitHub
 > Once everything is set up, only this section is relevant for deploying the application.
 
 <details>
-  <summary><h3>Code update 🔍</h3></summary>
+  <summary><h3>🔍 Click to see instructions for code update</h3></summary>
 
 Before updating your application code, follow these steps to ensure a smooth update process:
 
@@ -144,7 +144,7 @@ bash docker.sh build
 At each build, the `docker.sh` script will first execute the `init.sh` script
 
 <details>
-<summary>👆Click for details on <code>init.sh</code> script</summary>
+<summary><h4>👆Click for details on <code>init.sh</code> script</h4></summary>
 
 The `init.sh` script will (if not already the case):
 - Help you define the environment variables of `front/app/config/.env` (default variable values should be fine)
