@@ -129,9 +129,9 @@ You can also download and use the [free version](https://www.jetbrains.com/pycha
 2. In the lower right corner of the window, select `Add interpreter` > `On SSH…`
     ![Add python interpreter](img/python-interpreter.png)
     
-3. Connect to SSH server
-    ![Window 1 - Python interpreter](img/ssh-interpreter-1.png)
-    ![Window 2 - Python interpreter](img/ssh-interpreter-2.png)
+3. Connect to SSH server <br>
+    | ![Window 1 - Python interpreter](img/ssh-interpreter-1.png) | ![Window 2 - Python interpreter](img/ssh-interpreter-2.png)|
+    | --- | --- |
 
 4. Configure python interpreter (here for a python environment) ⚠️ **No trailing slash at the end of paths**
     | `Location` | Remote path to virtual environment (cuda / pip) |
@@ -139,7 +139,8 @@ You can also download and use the [free version](https://www.jetbrains.com/pycha
     | `Base interpreter` | Remote path to python executable `python -c "import sys;print(sys.executable)"` |
     | `Sync folder` | Path to project folder |
     | ✅ | Make sure automatic upload is checked |
-    
+
+    <br>
     ![Window 3 - Python interpreter](img/ssh-interpreter-3.png)
     
 5. Click `Create` and the files from your project should be copied on the remote machine (progress bar at the bottom of the window)
