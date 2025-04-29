@@ -56,3 +56,12 @@ changeTracker.get();                     // => `[1,2,3]`
 changeTracker.getNewAndOld();            // => `[ [1,2,3], [1,2] ]`
 changeTracker.same();                    // => `false`
 ```
+
+---
+
+## `withLoading()`
+
+---
+
+## `showMessage()`
+

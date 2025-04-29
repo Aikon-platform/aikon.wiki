@@ -18,7 +18,7 @@ The similarity view is part of the [Regions webpage](Frontend-Regions-0-Main.md)
 
 ---
 
-## Concepts: Similarities and the diffent types of similarities
+## Concepts: Similarities and the different types of similarities
 
 ### Similarities in general
 
