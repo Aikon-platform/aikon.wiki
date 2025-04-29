@@ -107,6 +107,8 @@ Above: simplified schema of the module's architecture
 - lines to and from `similarityStore` indicate that data is fetched and retrieved from the store
 - note: only the most important interactions with the store are indicated
 
+### Architecture TLDR
+
 Basically, 
 - `Similarity` wraps `SimilarityToolbar` and `SimilarityPage`. 
 - When parameters in `SimiarityToolbar` are set, the `similarityStore` is updated with the new user-defined filters. If necessary, backend queries are run to fetch similarities from the Django app. 
@@ -118,7 +120,17 @@ Basically,
     - One allow to copy the image's ID. 
     - The other is `ModalController` and allows to open a modal window to view the similarity
 
+### `similarityStore.js`
+
+The `similarityStore` is used by most components to fetch and share data. It is quite complex as it:
+- stores filters defined in `SimilarityToolbar
+- runs database queries to retrive similarity images, regions info etc
+- holds a a lot of other functionnalities (pagination...)
+
+Most stores, when possible and useful, are auto-syncd with `localStorage`. This ensures that data, and especially parameters defined in `SimilarityToolbar`, persist on page reload.
+
 ---
 
 ## Toolbar: filtering through the displayed similarities
 
+!{SimilarityToolbarAnotated}(./img/SimilaityToolbarAnnotated.png)
