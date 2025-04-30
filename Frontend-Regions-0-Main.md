@@ -1,6 +1,6 @@
 # Developer guide: the `Regions` view
 
-The `Regions` view (`<app_name>/aikon/witness/<witness_id>/regions`) is the main page to view the contents of a Witness and the result of vision tasks carried out on it.
+The `Regions` view (`{appName}/aikon/witness/{witnessId}/regions`) is the main page to view the contents of a Witness and the result of vision tasks carried out on it.
 
 It comprises:
 - a Django module (`front/app/regions`) providing an API
@@ -25,7 +25,7 @@ The webpage is divided in 2 parts, vertically:
 
 Where:
 
-- `tabId` (`all|page|similarity|vectorization>`) is the ID of the tab we're on
+- `tabId` (`all|page|similarity|vectorization`) is the ID of the tab we're on
 - `spNo` (`Number`) is the current page number in the pagination of the `similarity` tab
 - `vpNo` (`Number`) is the current page number in the pagination of the `vectorization` tab
 
@@ -56,6 +56,8 @@ Directory structure (only directories and entry points ar displayed)
 - an overlay that displays metadata on the extracted region
 - control buttons to copy the Region's ID or to open a modal
 
+![A Region](./img/Region.png)
+
 ### regionStore
 
 `regionStore.js` is the store used by the Regions module. It allows to store data outside a component's context. This reduces the number of `fetch` queries needed to access data: when possible, queries are run when first mounting a component and results are saved in the store; when switching to another component and then switching back to this component, the stored data is served instead of having to re-fetch data.
@@ -64,9 +66,13 @@ Directory structure (only directories and entry points ar displayed)
 
 The default layout simply shows all regions that have been extracted from the witness in a grid display. It is included in `RegionList.svelte`. Each extracted region is displayed using the `Region.svelte` component. It uses the `regionStore` to store and retrieve query results.
 
+![All regions screenshot](./img/AllRegions.png)
+
 ### Per page
 
 `PageRegions.svelte` displays all pages in a witness mapped to the regions extracted in those pages. It uses the `regionStore` to store and retrieve query results.
+
+![Per page view screenshot](./img/PageRegions.png)
 
 ### Similarity
 
@@ -78,6 +84,5 @@ See the [Vectorization documentation](./Frontend-Regions-3-Vectorization.md)
 
 ### Modal
 
----
+See the [Modals documentation](./Frontend-Regions-2-Modals.md)
 
-## IDK
