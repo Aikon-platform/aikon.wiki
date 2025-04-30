@@ -53,6 +53,8 @@ The props passed to `ModalController` are used to determine implicitly the conte
 
 The basic view for a region. Simply displays it in large dimensions, with metadata, using `Region.svelte`.
 
+![ModalRegion](./img/ModalRegion.png)
+
 ### `ModalSimilarity`
 
 View a similarity in large dimensions. This provides two views and the user can toggle between them.
@@ -85,13 +87,17 @@ const resetOverlayParams = () => {
 }
 ```
 
+|`ModalSimilaritySideBySide`|`ModalSimilarityOverlay`|
+|---------------------------|------------------------|
+|![ModalSimilaritySideBySide](./img/ModalSimilaritySideBySide)|![ModalSimilaritySideBySide](./img/ModalSimilaritySideBySide)]
+
 ### `ModalQueryExpansion`
 
 `mainImgItem` and `compareImgItem` are 2 images in a similarity match, `compareImgItem` is the query image and `mainImgItem` is a matched image. `ModalQueryExpansion` does query expansion by using `mainImgItem` as the query image.
 
 This component simply wraps `SimilarityRow.svelte` which displays all matches for the new query image, `compareImgItem`.
 
----
+![ModalQueryExpansion](./img/ModalQueryExpansion.png)
 
 ## `setContext("isInModal", true)`
 
