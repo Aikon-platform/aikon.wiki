@@ -118,3 +118,61 @@ const isInModal = getContext("isInModal") || false;
 ---
 
 ## Expand with new views
+
+The modals module was conceived so that it can be easily expanded with new views inheriting from `ModalBase.svelte`:
+- create your `newModalComponent`. It will be a direct child of `ModalBase`
+- if necessary, modify `ModalController` so to accept new props
+- modify `ModalBase` to add:
+    - your comonent
+    - a new tab for it
+    - props to pass to the component
+
+Most of the work is done in `ModalBase` so we'll focus on that. 
+
+In `ModalBase`, views  are identified by a unique ID (`"similarity"`...). Those IDs are defined in `AllowedViewIds`:
+
+```js
+// here, 3 views are allowed
+const allowedViewIds = [ "main", "similarity", "expansion" ]
+```
+
+3 objects inherit from `allowedViewIds` and map view IDs to:
+- a stringified tab name in `viewTabs` 
+- components in `viewComponents`
+- props in `viewProps`.
+
+All those objets are populated dynamically using `allowedViewIds.map()`: you just need to add cases to append data for your new view to `viewTabs`, `viewComponents`, `viewProps`. There is no need to change the Svelte HTML temlate !
+
+```js
+// example: add a component for vectorization. code is simplified for clarity
+
+// add `vectorization` to `allowedViewIds`
+const allowedViewIds = ["main","similarity","expansion","vectorization"]
+
+// we define viewComponents by default
+const viewComponents = { main: ModalRegion };
+
+// dynamically populate `viewComponents`
+Promise.all([
+    // the components are dynamically imported to allow conditional imports (not shown here)
+    import("./ModalSimilarity.svelte").then(res => res.default),
+    import("./ModalQueryExpansion.svelte").then(res => res.default),
+    import("./ModalVectorization.svelte").then(res => res.default)
+]).then(([modalSimilarityComponent, modalQueryExpansionComponent, modalVectorization]) => {
+    
+    // we map on `allowedViewIds` and populate `viewComponents` matching value of `allowedViewIds` to a compnent name
+    allowedViewIds.map((viewId) =>
+        viewComponents[viewId] =
+            viewId==="vectorization"
+            ? modalVectorization
+            : viewId==="expansion"
+            ? modalQueryExpansionComponent
+            : viewId==="similarity"
+            ? modalSimilarityComponent
+            : ModalRegion
+        );
+    })
+}
+
+// then, you also need to populate `viewTabs` and `viewProps` in the same manner !
+```
