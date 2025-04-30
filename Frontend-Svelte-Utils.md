@@ -59,6 +59,10 @@ changeTracker.same();                    // => `false`
 
 ---
 
+## Reset custom form inputs in the `ui` module
+
+---
+
 ## `withLoading()`
 
 ---

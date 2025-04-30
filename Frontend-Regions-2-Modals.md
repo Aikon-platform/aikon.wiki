@@ -87,6 +87,28 @@ const resetOverlayParams = () => {
 
 ### `ModalQueryExpansion`
 
+`mainImgItem` and `compareImgItem` are 2 images in a similarity match, `compareImgItem` is the query image and `mainImgItem` is a matched image. `ModalQueryExpansion` does query expansion by using `mainImgItem` as the query image.
+
+This component simply wraps `SimilarityRow.svelte` which displays all matches for the new query image, `compareImgItem`.
+
 ---
 
 ## `setContext("isInModal", true)`
+
+The `modal` module reuses a lot of pre-existing components from the `regions` and `similarity` modules. In some cases, these components need to implement specific behaviours when in a modal.
+
+For example: `Region` opens `ModalController` which will eventually give acces to other `Region` components, so `Region` will recursively contain itself. 
+- by default then, we could have the hierarchy: `Region/ModalController//Region/ModalController`: a modal can contain another modal. 
+- to avoid this weird behaviour, we use the `isInModal` [context](https://svelte.dev/docs/svelte/context) so that `Modal//Region` does not contain `ModalController`.
+
+```js
+// in `ModalController.svelte`
+import { setContext } from 'svelte';
+setContext("isInModal", true);
+```
+
+Contexts are based on component hierarchy: all components inheriting from `ModalController` can access the `isInModal` context to implement modal-specific behaviour.
+
+---
+
+## Expand with new views
