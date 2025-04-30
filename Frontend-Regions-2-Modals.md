@@ -99,6 +99,8 @@ This component simply wraps `SimilarityRow.svelte` which displays all matches fo
 
 ![ModalQueryExpansion](./img/ModalQueryExpansion.png)
 
+---
+
 ## `setContext("isInModal", true)`
 
 The `modal` module reuses a lot of pre-existing components from the `regions` and `similarity` modules. In some cases, these components need to implement specific behaviours when in a modal.
