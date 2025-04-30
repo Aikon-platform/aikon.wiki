@@ -257,6 +257,8 @@ All paths provided in `docker-compose.yml` are relative to the directory where t
 
 When several values are defined for a directive (e.g. `volumes`, `env_file`) and some enter in conflict, the last one defined will be used.
 
+---
+
 #### 🛤️ Proxies
 
 <details>
@@ -276,7 +278,9 @@ x-proxy-settings: &proxy-settings
 For further troubleshooting, you can check the [Proxy nightmare](#-proxy-nightmare) section.
 </details>
 
-#### `web` container
+---
+
+#### 🌍 `web` container
 
 The `web` container contains the Django application and encapsulates several other processes (gunicorn and celery) managed by `supervisord`.
 
@@ -322,7 +326,9 @@ It contains the following steps:
 7. **Run `supervisord`**: run the application using `supervisord` (configured in `docker/supervisord.conf`)
 </details>
 
-#### `db` container
+---
+
+#### 🐘 `db` container
 
 The `db` container contains the PostgreSQL database. It is configured to use a volume to persist data.
 It uses an official docker image thus do not need complicated configuration.
@@ -351,7 +357,9 @@ It uses an official docker image thus do not need complicated configuration.
 ```
 </details>
 
-#### `redis` container
+---
+
+#### 🍪 `redis` container
 
 The `redis` container contains the Redis database, which is used as broker for Celery tasks. Data is persisted in `redisdata` volume.
 It uses an official docker image thus do not need complicated configuration.
@@ -380,7 +388,9 @@ It uses an official docker image thus do not need complicated configuration.
 ```
 </details>
 
-#### `cantaloupe` container
+---
+
+#### 🍈 `cantaloupe` container
 
 The `cantaloupe` container contains the IIIF image server: it serves images to the web application.
 The image is built from the `cantaloupe` folder, which contains a Dockerfile and a `cantaloupe.properties` file.
@@ -422,7 +432,9 @@ The command inside the `start.sh` script must be run with sudo or as root user.
 It launched the Cantaloupe server with the `cantaloupe.properties` file as argument.
 </details>
 
-#### `sas` container
+---
+
+#### ✍️ `sas` container
 
 <details>
 <summary><h4>👆Click for details on <code>sas</code> container</h4></summary>
@@ -446,7 +458,9 @@ It launched the Cantaloupe server with the `cantaloupe.properties` file as argum
 ```
 </details>
 
-#### `nginx` container
+---
+
+#### 🪟 `nginx` container
 
 <details>
 <summary><h4>👆Click for details on <code>nginx</code> container</h4></summary>
@@ -478,7 +492,9 @@ It launched the Cantaloupe server with the `cantaloupe.properties` file as argum
 ```
 </details>
 
-#### Volumes and networks
+---
+
+#### 🏋️‍♀️ Volumes and networks
 
 Volumes are used to persist data in between builds and to share data between containers.
 Networks are used to allow communication between containers: `aikon_network` is the bridge network that connects all containers together.
