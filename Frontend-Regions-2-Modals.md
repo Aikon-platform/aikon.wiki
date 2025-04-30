@@ -114,6 +114,7 @@ Contexts are based on component hierarchy: all components inheriting from `Modal
 import { getContext } from "svelte";
 const isInModal = getContext("isInModal") || false;
 ```
+
 ---
 
 ## Expand with new views

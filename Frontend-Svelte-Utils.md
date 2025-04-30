@@ -23,7 +23,7 @@ myStore.subsribe((value) => localStorage.setItem(localStorageKey, JSON.stringify
 
 ---
 
-## Track changes in an object `createNewAndOld()`
+## Track changes in an object: `createNewAndOld()`
 
 [Watchers](https://vuejs.org/guide/essentials/watchers.html) are a very nice Vue feature that tracks hanges in an object and allows to run a function when a change occurs. This feature sadly misses from Svelte, so we proposed our own implenation in `{svelteRoot}/src/utils.js`. 
 
@@ -60,6 +60,44 @@ changeTracker.same();                    // => `false`
 ---
 
 ## Reset custom form inputs in the `ui` module
+
+Module: `front/app/webpack/src/ui`
+
+Components: `InputDropdown`, `InputToggle`, `InputSlider` and others.
+
+### TLDR
+
+Resetting is done 
+- in the ancestor component by creating a Svelte `context` named `"resetTrigger"` containing a svelte `writable`. When the value of this writable is updated, custom form elements are updated.
+- the form components themselves use `getContext("resetTrigger")` to get the writable and subscribe to it. When the writable's value changes, they must reset their values.
+
+```js
+// ParentComponent.svelte
+import { setContext } from 'svelte';
+import { writable } from 'svelte/store';
+
+// init resetTrigger, and store it as a context
+const resetTrigger = writable(window.crypto.randomUUID());
+setContext("resetTrigger", resetTrigger);
+
+
+// create a function to update its value. the new UUID is meaningless, a value change is all that"s needed
+const doReset = () => resetTriger.svelte(window.crypto.randomUUID());
+```
+
+```js
+// custom input elements: InputSlider.svelte, InputDropdown.svelte...
+import { setContext } from 'svelte';
+
+// get the writable from the context and subscribe to it. when the value changes, run `restInput()`
+const resetTriggerContext = getContext("resetTrigger") || undefined;
+resetTriggerContext?.subscribe(resetInput);
+
+// a custom function to reset the input
+function resetInput() => {/*...*/}
+```
+
+### Explanations
 
 ---
 
