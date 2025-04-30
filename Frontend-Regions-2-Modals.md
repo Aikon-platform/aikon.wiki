@@ -87,9 +87,9 @@ const resetOverlayParams = () => {
 }
 ```
 
-|`ModalSimilaritySideBySide`|`ModalSimilarityOverlay`|
-|---------------------------|------------------------|
-|![ModalSimilaritySideBySide](./img/ModalSimilaritySideBySide)|![ModalSimilaritySideBySide](./img/ModalSimilaritySideBySide)]|
+|`ModalSimilaritySideBySide`                                    |`ModalSimilarityOverlay`                                        |
+|---------------------------------------------------------------|----------------------------------------------------------------|
+| ![ModalSimilaritySideBySide](./img/ModalSimilaritySideBySide) | ![ModalSimilarityOverlay](./img/ModalSimilarityOverlay)] |
 
 ### `ModalQueryExpansion`
 
