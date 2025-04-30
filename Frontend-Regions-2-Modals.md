@@ -122,10 +122,7 @@ const isInModal = getContext("isInModal") || false;
 The modals module was conceived so that it can be easily expanded with new views inheriting from `ModalBase.svelte`:
 - create your `newModalComponent`. It will be a direct child of `ModalBase`
 - if necessary, modify `ModalController` so to accept new props
-- modify `ModalBase` to add:
-    - your comonent
-    - a new tab for it
-    - props to pass to the component
+- modify `ModalBase` to add use data for your new component
 
 Most of the work is done in `ModalBase` so we'll focus on that. 
 
