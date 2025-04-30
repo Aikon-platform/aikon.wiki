@@ -153,6 +153,37 @@ How to use?
 How it looks:
 ![InputSlider](./img/InputSlider.png)
 
+### `InputToggle.svelte`
+
+`InputToggle` is simply a button emitting a boolean value that visually looks like a switch.
+
+How to use ?
+
+```html
+<script>
+    import InputToggle from "./ui/InputToggle.svelte";
+
+    // variable to update
+    let overlay = false;
+
+    // function to update
+    const updateToggleOverlay = () => overlay = !overlay;
+</script>
+
+<form>
+    <InputToggle start={false}
+                 buttonDisplay={true}
+                 toggleLabel="Overlay view
+                 on:updateChecked={updateToggleOverlay}
+    ></InputToggle>
+
+</form>
+```
+
+How it looks:
+
+![InputToggle](./img/InputToggle.png)
+
 ---
 
 ## Reset custom form inputs in the `ui` module
