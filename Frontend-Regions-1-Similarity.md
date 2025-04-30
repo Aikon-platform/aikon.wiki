@@ -133,4 +133,4 @@ Most stores, when possible and useful, are auto-syncd with `localStorage`. This 
 
 ## Toolbar: filtering through the displayed similarities
 
-![SimilarityToolbarAnotated](./img/SimilaityToolbarAnnotated.png)
+![SimilarityToolbarAnnotated.png](./img/SimilarityToolbarAnnotated.png)
