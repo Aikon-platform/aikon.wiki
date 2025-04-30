@@ -138,7 +138,9 @@ const allowedViewIds = [ "main", "similarity", "expansion" ]
 - components in `viewComponents`
 - props in `viewProps`.
 
-All those objets are populated dynamically using `allowedViewIds.map()`: you just need to add cases to append data for your new view to `viewTabs`, `viewComponents`, `viewProps`. There is no need to change the Svelte HTML temlate !
+To update, you just need to add cases to append data for your new view to `viewTabs`, `viewComponents`, `viewProps`. There is no need to change the Svelte HTML template !
+
+All those objets are populated dynamically using `allowedViewIds.map()`, so you just need to add new cases to the map function. 
 
 ```js
 // example: add a component for vectorization. code is simplified for clarity
