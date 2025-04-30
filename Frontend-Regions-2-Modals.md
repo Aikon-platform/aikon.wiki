@@ -23,6 +23,8 @@ Region modals display a region in large dimensions. They are contextual and the 
     - UI: on the top part, tabs control the toggling between modals. The rest of the modal is occupied by a view that is a component corresponding to the current tab.
     - internally this is the component responsible to handle switching between modal views.
 
+Internally, the display of all images is done using the `Region.svelte` component whenever possible. This allows to display an image and its metadata when possible.
+
 ---
 
 ## Determining the type of regions
@@ -49,10 +51,42 @@ The props passed to `ModalController` are used to determine implicitly the conte
 
 ### `ModalRegion`
 
+The basic view for a region. Simply displays it in large dimensions, with metadata, using `Region.svelte`.
+
 ### `ModalSimilarity`
+
+View a similarity in large dimensions. This provides two views and the user can toggle between them.
+
+#### `ModalSimilaritySideBySide`
+
+View the query image (`compareImgItem`) and the similarity image (`mainImgItem`) side by side, using the `Regions` component.
+
+#### `ModalSimilarityOverlay`
+
+View the similarity overlayed over the query image. 
+- a form is provided to transform the overlay image so that it can be repositionned with precision, doing X/Y translations, rotations, flips... 
+- internally, this is relatively simple: 
+    - the output of form elements (sliders and dropdowns) are converted into values to be used in CSS transforms. 
+    - a `$:` reactive statement combines all of these values into a single CSS rule. Since it's reactive, it is updated each time a new value is set on a form element. 
+    - original values are stored in `consts` and when the user clicks on a "Revert" button, the original positioning is re-used. 
+
+```js
+// `overlayRotation` can be updated
+let overlayRotation = 0;
+// this stores the original value
+const startOverlayRotation = overlayRotation;
+
+// function that listens to changes in the rotation slider to update `overlayRotation`
+const updateOverlayRotation = (e) => overlayRotation = e.detail;
+
+// when clicking on 'Reset', `overlayRotation` is redefined to `startOverlayRotation`
+const resetOverlayParams = () => {
+    overlayRotation = startOverlayRotation;
+}
+```
 
 ### `ModalQueryExpansion`
 
 ---
 
-## `setContext(isInModal, true)`
+## `setContext("isInModal", true)`
