@@ -17,8 +17,12 @@ One or multiple **digitization**(s) are attached to a witness. Users can import 
 #### Content
 > Embodies the specific manifestation of a work within a witness.
 
+Within a witness, **contents** allows for a representation of complex relationships between works and witnesses, including situations in which multiple works exist within a single physical object.
+
 ### Series
 > Encompasses a group of witnesses sharing a common coherence, such as volumes of an edition or manuscript fragments held in different institutions.
+
+**Series** are groups of witnesses that need to be studied as a specific object due to their material reality (contrary to document sets; which are created by users to match their individual research needs).
 
 ### Work
 > Represents the abstract intellectual production, encompassing the core ideas and content across various manifestations.

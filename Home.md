@@ -5,7 +5,7 @@ You will here find the project documentation
 
 ## Project overview
 - Technical stack 
-- Data Model
+- [Data Model](https://github.com/Aikon-platform/aikon/wiki/Data-Model)
 - How to add a new module
 
 ## Deployment
