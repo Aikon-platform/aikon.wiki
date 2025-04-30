@@ -37,21 +37,24 @@ Make note of user uid – you'll need to provide it in `docker/.env` later.
 #### 🔐 SSL certificate
 
 To access the application, you need a domain name. This domain must be accessible through HTTPS.
-You can choose between two options:
+
+You can face two options:
 1. **Server directly exposed**: the nginx service on the host machine receives direct requests from the internet
 2. **Reverse proxy**: the nginx service on the host machine is itself behind another reverse proxy, SSL termination happens at the upstream proxy
 
-Contact your system administrator to determine which option is best for your environment.
+Contact your system administrator to determine which option applies to your environment.
 
 If you choose direct server exposure, you'll need [to obtain an SSL certificate for your domain](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-20-04).
 After obtaining your certificate, save the SSL key and certificate files to appropriate locations:
 
-```
-sudo cp <your_domain_name>.key /etc/ssl/private/
-sudo cp <your_domain_name>.pem /etc/ssl/certs/
+```bash
+sudo cp <your_ssl_certificate_key>.key /etc/ssl/private/
+sudo cp <your_ssl_certificate_fullchain>.pem /etc/ssl/certs/
+sudo chmod 600 /etc/ssl/private/<your_ssl_certificate_key>.key
+sudo chown root:root /etc/ssl/private/<your_ssl_certificate_key>.key
 ```
 
-Make note of these file paths – you'll need to reference them in your environment variables later.
+Make note of these file paths – you'll need to reference them in your environment variables later (`SSL_KEY` / `SSL_CERTIFICATE`)
 
 #### 🐱 Git initialization
 
@@ -61,8 +64,6 @@ In order to clone the repository, you need to configure the SSH access to GitHub
 - Display public key `cat ~/.ssh/id_ed25519.pub` and copy its content
 - [Add SSH key](https://github.com/settings/ssh/new) to your GitHub account
 - Clone the repository `git clone git@github.com:Aikon-platform/aikon.git`
-
-
 
 #### 🏹 External services
 
@@ -130,7 +131,7 @@ git pull
 
 <h4>Backup your data</h4>
 
-You can also back up your data (database, mediafiles and annotations): see [Data Backup section]() for further instructions.
+You can also back up your data (database, mediafiles and annotations): see [Data backup section]() for further instructions.
 
 > **Note**: The code changes won't take effect until you rebuild your Docker containers
 
@@ -143,6 +144,9 @@ To build the application, you can run the following script:
 ```bash
 cd aikon/front/docker
 bash docker.sh build
+
+# bash docker.sh {start|stop|restart|update|build|log} ?[container_name]
+# if a container_name is provided, only this container will be started/stopped/restarted/...
 ```
 
 ### 🔨 Pre-build
@@ -153,21 +157,21 @@ At each build, the `docker.sh` script will first execute the `init.sh` script
 <summary><h4>👆Click for details on <code>init.sh</code> script</h4></summary>
 
 The `init.sh` script will (if not already the case):
-- Help you define the environment variables of `front/app/config/.env` (default variable values should be fine)
-  - `PROD_URL`: domain name of your application (no `https://`)
-  - `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD`: [Email documentation](../Email-Setup.md)
-  - `GEONAMES_USER`: username for geonames created earlier
-  - `HTTP_PROXY` / `HTTPS_PROXY`: proxy settings (see [Proxies](#-proxies) for more details)
-- Then generate `front/docker/.env`
-  - `USERID`: user id from [earlier](#-configure-user)
-  - `DATA_FOLDER`: folder on the host machine where the `web` container will store the media files – it will be created later on by the script
-  - `SSL_KEY` / `SSL_CERTIFICATE`: SSL key and certificate paths from [earlier](#-ssl-certificate)
-- Generate the `cantaloupe.properties` file based on your environment variables
-- Create the log files with correct permissions
-- Create the persistent storage folders with correct permissions: the directory will be mounted as volumes inside the containers
-  - `$DATA_FOLDER/mediafiles` => corresponding to `/data/mediafiles` inside the `web` container
-  - `$DATA_FOLDER/sas` => corresponding to `/sas/data` inside the `sas` container
-- Generate various `nginx` configuration files based on your environment variables
+1. Help you define the environment variables of `front/app/config/.env` (default variable values should be fine)
+   - `PROD_URL`: domain name of your application (no `https://`)
+   - `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD`: [Email documentation](../Email-Setup.md)
+   - `GEONAMES_USER`: username for geonames created earlier
+   - `HTTP_PROXY` / `HTTPS_PROXY`: proxy settings (see [Proxies](#-proxies) for more details)
+2. Then generate `front/docker/.env`
+   - `USERID`: user id from [earlier](#-configure-user)
+   - `DATA_FOLDER`: folder on the host machine where the `web` container will store the media files – it will be created later on by the script
+   - `SSL_KEY` / `SSL_CERTIFICATE`: SSL key and certificate paths from [earlier](#-ssl-certificate)
+3. Generate the `cantaloupe.properties` file based on your environment variables
+4. Create the log files with correct permissions
+5. Create the persistent storage folders with correct permissions: the directory will be mounted as volumes inside the containers
+   - `$DATA_FOLDER/mediafiles` => corresponding to `/data/mediafiles` inside the `web` container
+   - `$DATA_FOLDER/sas` => corresponding to `/sas/data` inside the `sas` container
+6. Generate various `nginx` configuration files based on your environment variables
 </details>
 
 Once build, you can check that the containers (`docker-web-1`, `docker-nginx-1`, `docker-db-1`, `docker-sas-1`, `docker-cantaloupe-1`, `docker-redis-1`) 
@@ -198,6 +202,9 @@ curl -i localhost:$NGINX_PORT/search/json-generation
 ```
 
 ### 📮 Serve
+
+Even though we have a nginx service inside among the containers, we need to configure the external nginx service 
+on the host machine to handle external requests.
 
 <details>
 <summary><h4>👆Click for instructions on nginx configuration</h4></summary>
@@ -230,7 +237,30 @@ Other configurations are generated by default:
 
 ## 📦 `docker` setup
 
-### 🛤️ Proxies
+### Tips & backup
+```bash
+```
+
+prune
+- commandes utiles : log, exec,
+
+crontab
+DONNÉES
+- mediafiles : interne / externe
+- sas : interne / externe
+- database
+- comment faire un backup / mettre une crontab
+
+### `docker-compose.yml`
+
+All paths provided in `docker-compose.yml` are relative to the directory where the file is located, i.e. `docker/` folder.
+
+When several values are defined for a directive (e.g. `volumes`, `env_file`) and some enter in conflict, the last one defined will be used.
+
+#### 🛤️ Proxies
+
+<details>
+<summary><h4>👆Click for details on <code>x-proxy-settings</code></h4></summary>
 
 In many cases, this section will be useless, but if your organization uses a proxy, 
 this is very critical for your application to work. 
@@ -244,96 +274,159 @@ x-proxy-settings: &proxy-settings
 ```
 
 For further troubleshooting, you can check the [Proxy nightmare](#-proxy-nightmare) section.
+</details>
 
-### `web` container
+#### `web` container
+
+The `web` container contains the Django application and encapsulates several other processes (gunicorn and celery) managed by `supervisord`.
+
+<details>
+<summary><h4>👆Click for details on <code>web</code> container</h4></summary>
+
 ```yml
   web:
     build:
       context: ..                     # we build the image from the parent directory of the current one.
       dockerfile: docker/Dockerfile   # we use the Dockerfile located in the `docker` directory (relative to the context)
       args:                           # arguments passed to the Dockerfile (extracted from .env files in the env_file section)
-        USERID: ${USERID}
-        PORT: ${DJANGO_PORT}
-    volumes:                         # 
-      - ${DATA_FOLDER}:/data         # bind the $DATA_FOLDER (absolute path on the host machine) to /data inside the container
-      - ../app:/home/aikon/app
+        USERID: ${USERID}             # allow docker/Dockerfile to use `ARG USERID`
+        PORT: ${DJANGO_PORT}          # allow docker/Dockerfile to use `ARG PORT`
+    volumes:                         
+      - ${DATA_FOLDER}:/data          # bind the $DATA_FOLDER (absolute path on the host machine) to /data inside the container
+      - ../app:/home/aikon/app        # the content of app is copied in Dockerfile but with this line, it will be updated if content is altered in the container
     env_file:
-      - ../app/config/.env
-      - ./.env
+      - ../app/config/.env            # load environment variables from the django .env file
+      - ./.env                        # load environment variables from the docker/.env file (⚠️ if any variable is defined in both files, the one defined in the second file will be used)
     environment:
-      <<: *proxy-settings
+      <<: *proxy-settings             # use the proxy settings defined above
     ports:
-      - "${DJANGO_PORT}:8000"
-    depends_on:
+      - "${DJANGO_PORT}:8000"         # bind the port defined in the .env file to port 8000 inside the container
+    depends_on:                       # the web container will be started only after the db and redis containers are started
       - db
       - redis
     networks:
-      - aikon_network
-    restart: unless-stopped
+      - aikon_network                 # the container has access to the aikon_network
+    restart: unless-stopped           # the container will restart if the machine reboots
 ```
 
-### `db` container
+**`Dockerfile`**: this file is the set of instructions to build the image of the `web` container.
+
+It contains the following steps:
+
+1. **Base image**: the image is based on `ubuntu:22.04`
+2. **Variables**: the `USERID` and `PORT` variables are passed as build arguments to the Dockerfile
+3. **Install dependencies**: install necessary system and python packages
+4. **Copy/Create files**: create necessary directories and copy content of `app/` folder
+5. **Expose port**: expose the port on which the application will run
+6. **Run `manage.sh`**: collect static files, run migrations
+7. **Run `supervisord`**: run the application using `supervisord` (configured in `docker/supervisord.conf`)
+</details>
+
+#### `db` container
+
+The `db` container contains the PostgreSQL database. It is configured to use a volume to persist data.
+It uses an official docker image thus do not need complicated configuration.
+
+<details>
+<summary><h4>👆Click for details on <code>db</code> container</h4></summary>
+
 ```yml
   db:
-    image: postgres:14
-    command: postgres -p ${DB_PORT:-5432}
+    image: postgres:14                           # official postgres image (when upgrading, look at #Postgres-version section for instructions)
+    command: postgres -p ${DB_PORT:-5432}        # defining this command allows us to use a custom port
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data          # bind pgdata volume to /var/lib/postgresql/data inside the container
     env_file:
-      - ../app/config/.env
+      - ../app/config/.env                       # to get $POSTGRES_DB, POSTGRES_USER, $POSTGRES_PASSWORD, $DB_PORT
     networks:
-      - aikon_network
+      - aikon_network                            # the container has access to the aikon_network
     ports:
-      - "${DB_PORT:-5432}:${DB_PORT:-5432}"
-    restart: unless-stopped
-    healthcheck:
+      - "${DB_PORT:-5432}:${DB_PORT:-5432}"      # <port_outside_of_container>:<port_inside_of_container> => $DB_PORT or 5432 if not defined
+    restart: unless-stopped                      # the container will restart if the machine reboots
+    healthcheck:                                 # command that is run to check whether the container runs correctly
       test: [ "CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER} -p $${DB_PORT:-5432}" ]
       interval: 10s
       timeout: 5s
       retries: 5
 ```
+</details>
 
-### `redis` container
+#### `redis` container
+
+The `redis` container contains the Redis database, which is used as broker for Celery tasks. Data is persisted in `redisdata` volume.
+It uses an official docker image thus do not need complicated configuration.
+
+<details>
+<summary><h4>👆Click for details on <code>redis</code> container</h4></summary>
+
 ```yml
   redis:
-    image: redis:6
-    command: redis-server --port ${REDIS_PORT:-6379} --loglevel warning
+    image: redis:6                                                         # official redis image
+    command: redis-server --port ${REDIS_PORT:-6379} --loglevel warning    # defining this command allows us to use a custom port
     volumes:
-      - redisdata:/data
+      - redisdata:/data                                                    # bind redisdata volume to /data inside the container
     env_file:
-      - ../app/config/.env
+      - ../app/config/.env                                                 # get $REDIS_PORT and $REDIS_PASSWORD
     networks:
-      - aikon_network
+      - aikon_network                                                      # the container has access to the aikon_network
     ports:
-      - "${REDIS_PORT:-6379}:${REDIS_PORT:-6379}"
-    restart: unless-stopped
-    healthcheck:
+      - "${REDIS_PORT:-6379}:${REDIS_PORT:-6379}"                          # <port_outside_of_container>:<port_inside_of_container> => $REDIS_PORT or 6379 if not defined
+    restart: unless-stopped                                                # the container will restart if the machine reboots
+    healthcheck:                                                           # command that is run to check whether the container runs correctly
       test: [ "CMD", "redis-cli", "-p", "${REDIS_PORT:-6379}", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 5
 ```
+</details>
 
-### `cantaloupe` container
+#### `cantaloupe` container
+
+The `cantaloupe` container contains the IIIF image server: it serves images to the web application.
+The image is built from the `cantaloupe` folder, which contains a Dockerfile and a `cantaloupe.properties` file.
+
+<details>
+<summary><h4>👆Click for details on <code>cantaloupe</code> container</h4></summary>
+
 ```yml
   cantaloupe:
     build:
-      context: ..
-      dockerfile: cantaloupe/Dockerfile
+      context: ..                                              # The container is built in the front/ directory
+      dockerfile: cantaloupe/Dockerfile                        # The Dockerfile is thus located in the front/cantaloupe/ directory
     env_file:
-      - ./.env
+      - ./.env                                                 # Get $CANTALOUPE_PORT
     ports:
-      - "${CANTALOUPE_PORT:-8182}:${CANTALOUPE_PORT:-8182}"
+      - "${CANTALOUPE_PORT:-8182}:${CANTALOUPE_PORT:-8182}"    # <port_outside_of_container>:<port_inside_of_container> => $CANTALOUPE_PORT or 8182 if not defined
     volumes:
-      - ${DATA_FOLDER}:/data
+      - ${DATA_FOLDER}:/data                                   # bind the $DATA_FOLDER (path on the host machine) to /data inside the container
     networks:
-      - aikon_network
+      - aikon_network                                          # the container has access to the aikon_network
     environment:
-      <<: *proxy-settings
-    user: root
+      <<: *proxy-settings                                      # use the proxy settings defined above
+    user: root                                                 # run the container as root user
 ```
 
-### `sas` container
+Cantaloupe is configured using the `cantaloupe.properties` file, which is generated by the `init.sh` script.
+The `cantaloupe.properties` tells Cantaloupe 🍈 to use `/data/mediafiles/img` as the root directory for images.
+By setting `volumes` to `${DATA_FOLDER}:/data`, Cantaloupe will directly access the images stored in `${DATA_FOLDER}/mediafiles/img` folder on the host machine.
+
+The Cantaloupe `Dockerfile` is the set of instructions to build the image for the `cantaloupe` container.
+
+It contains the following steps:
+1. **Base image**: the image is based on `openjdk:11-jdk`
+2. **Working directory**: the working directory is set to `/cantaloupe`
+3. **Copy files**: the content of `cantaloupe/` folder is copied to the working directory
+4. **Start script**: the `start.sh` permissions are updated and then is executed
+
+The command inside the `start.sh` script must be run with sudo or as root user.
+It launched the Cantaloupe server with the `cantaloupe.properties` file as argument.
+</details>
+
+#### `sas` container
+
+<details>
+<summary><h4>👆Click for details on <code>sas</code> container</h4></summary>
+
 ```yml
   sas:
     build:
@@ -351,8 +444,13 @@ For further troubleshooting, you can check the [Proxy nightmare](#-proxy-nightma
     environment:
       <<: *proxy-settings
 ```
+</details>
 
-### `nginx` container
+#### `nginx` container
+
+<details>
+<summary><h4>👆Click for details on <code>nginx</code> container</h4></summary>
+
 ```yml
   nginx:
     image: nginx:latest
@@ -378,8 +476,16 @@ For further troubleshooting, you can check the [Proxy nightmare](#-proxy-nightma
       - aikon_network
     restart: unless-stopped
 ```
+</details>
 
-### Volumes and networks
+#### Volumes and networks
+
+Volumes are used to persist data in between builds and to share data between containers.
+Networks are used to allow communication between containers: `aikon_network` is the bridge network that connects all containers together.
+
+<details>
+<summary><h4>👆Click for details on <code>volumes</code> and <code>networks</code></h4></summary>
+
 ```yml
 volumes:
   pgdata:
@@ -389,25 +495,7 @@ networks:
   aikon_network:
     driver: bridge
 ```
-
-
-
-- fichiers d'environnement
-- docker-compose : les valeurs s'overrident si elles sont définies apres, parler des différentes images avec ce à quoi corespondent les trucs
-- proxies
-
-DONNÉES
-- mediafiles : interne / externe
-- sas : interne / externe
-- database
-- comment faire un backup / mettre une crontab
-
-### Useful commands
-```bash
-```
-
-prune
-- commandes utiles : log, exec,
+</details>
 
 ## 🐛 Troubleshooting
 
