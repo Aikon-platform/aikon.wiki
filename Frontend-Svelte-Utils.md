@@ -59,6 +59,102 @@ changeTracker.same();                    // => `false`
 
 ---
 
+## Custom form inputs in `ui`
+
+Module: `front/app/webpack/src/ui`
+
+Components: `InputDropdown`, `InputToggle`, `InputSlider` (more could be added later on).
+
+Several custom components have been implemented to be reused in Svelte forms. These components:
+
+- provide wrappers for external libraires (i.e. `Choices.js` in `InputDropdown`)
+- have been styled to fit the rest of the app's UI
+- define specific data structures for props and emit newly set values using Svelte's `createEventDispatcher`
+- provide a bunch of interal optimizations
+
+View code comments inside the component's Svelte files to see the props, data structures, emits etc.
+
+### `InputDropdown.svelte`
+
+What does `InputDropdown` do ?
+- wraps around `Choices.js` library and implements a lot of it functionalities
+- extends `Choices.js` with a custom option to add `Select All` and `Remove All` options to the dropdown
+- handles single and multi input dropdowns etc. 
+
+How to use?
+
+```html
+<script>
+    import InputDropdown from "./ui/InputDropDown.svelte
+    
+    // variable to be updated
+    let overlayFlip;
+
+    // available choices
+    const flipChoices = [
+        { value:"h", label: "Flip horizontally" },
+        { value:"v", label: "Flip vertically" },
+        { value:"hv", label: "Flip horizontally and vertically" }
+    ]
+
+    // react to form changes
+    const updateOverlayFlip = (e) => {
+        overlayFlip = e.detail[0]
+    }
+</script>
+
+<form>
+    <InputDropdown choicesItems={flipChoices}
+                   start={[]}
+                   lightDisplay={true}
+                   placeholder="Select"
+                   title="Flip"
+                   on:updateValues={updateOverlayFlip}
+    ></InputDropdown>
+</form>
+```
+
+How it looks:
+
+![Inputdropdown](./img/InputDropdown.png)
+
+### `InputSlider.svelte`
+
+What does it do?
+- wraps `noUiSlider` library and provides a subset of its functionnalities
+- provides single input sliders and double input (range) sliders
+- wraps the slider around min/max values, allows to provide a title, displays the currently selected values in a tooltip that follows the slider input.
+
+How to use?
+
+```html
+<script>
+    import InputSlider from "./ui/InputSlider.svelte";
+
+    // variable to be updaed
+    let overlayOpacity = 0.5;
+    const startOverlayOpacity = overlayOpacity;    
+
+    // function to update overlayOpacity
+    const updateOverlayOpacity = (e) => overlayOpacity = e.detail;
+</script>
+
+<form>
+    <InputSlider minVal={0}
+                 maxVal={1}
+                 start={startOverlayOpacity}
+                 emitOnUpdate={true}
+                 title="Opacity"
+                 on:updateSlider={updateOverlayOpacity}
+    ></InputSlider>
+</form>
+```
+
+How it looks:
+![InputSlider](./img/InputSlider.png)
+
+---
+
 ## Reset custom form inputs in the `ui` module
 
 Module: `front/app/webpack/src/ui`
