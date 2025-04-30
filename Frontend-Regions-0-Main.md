@@ -76,13 +76,13 @@ The default layout simply shows all regions that have been extracted from the wi
 
 ### Similarity
 
-See the [Similarity documentation](./Frontend-Regions-1-Similarity.md)
+See the [Similarity documentation](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-1-Similarity) ([Markdown file](./Frontend-Regions-1-Similarity.md))
 
 ### Vectorization
 
-See the [Vectorization documentation](./Frontend-Regions-3-Vectorization.md)
+See the [Vectorization documentation](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-3-Vectorization) ([Markdown file](./Frontend-Regions-3-Vectorization.md))
 
 ### Modal
 
-See the [Modals documentation](./Frontend-Regions-2-Modals.md)
+See the [Modals documentation](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-2-Modals) ([Markdown file](./Frontend-Regions-2-Modals.md))
 
