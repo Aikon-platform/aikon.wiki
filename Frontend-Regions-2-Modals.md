@@ -109,6 +109,11 @@ setContext("isInModal", true);
 
 Contexts are based on component hierarchy: all components inheriting from `ModalController` can access the `isInModal` context to implement modal-specific behaviour.
 
+```js
+// in Region.svelte
+import { getContext } from "svelte";
+const isInModal = getContext("isInModal") || false;
+```
 ---
 
 ## Expand with new views
