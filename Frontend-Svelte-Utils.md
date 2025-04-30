@@ -99,6 +99,18 @@ function resetInput() => {/*...*/}
 
 ### Explanations
 
+Resetting form input components means, from an ancestor component, trigger an update of the form input components. There are several ways to trigger a function in a child component from an ancestor: 
+- exporting a function from the child so that it can be called in the parent
+- listening to prop changes in the child
+- using stores etc ([see here](https://www.reddit.com/r/sveltejs/comments/np9qc0/send_event_from_a_parent_to_child/)).
+
+Using the context API has some advantages:
+- you can batch trigger functions in child components with a common ancestor: all child component auto-inherit from their ancestor's context. this fits our use case: in forms, we want a single `reset` button to reset all form inputs at once.
+- contrary to resetting using stores, resetting is isolated: several components can set their own `resetTrigger` contexts, and they will affect their descendant components only. For example,`InputSlider` inheriting from other compomnents will not be affected.
+- implementation is easier that having to use stores 
+- the context is just a trigger and is implementation independant. this means that the same trigger can be used to reset different inputs. in fact, `InputSlider`, `InputDropdown` and `InputToggle` all use the sane `resetTrigger`
+- the only problem will be if 2 ancestor components of a single input both call `setContext("resetTrigger")`. in those cases, the 2 ancestors will trigger a resetting of the same input
+
 ---
 
 ## `withLoading()`
