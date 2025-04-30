@@ -134,3 +134,16 @@ Most stores, when possible and useful, are auto-syncd with `localStorage`. This 
 ## Toolbar: filtering through the displayed similarities
 
 ![SimilarityToolbarAnnotated.png](./img/SimilarityToolbarAnnotated.png)
+
+- `1`: simple similarity parameters
+- `2`: additional similarity parameters
+- `3`: propagated similarity parameters
+- `4`: (backend param) select the regions extraction similarity images should come from
+- `5`: (frontend param) score cutoff. Any match with a score under the one selected will be hidden
+- `6`: (frontend param) hide matches based on their category/annotations. Hide exact matches, relative matches and so on.
+- `7`: (backend param) set the recursion depth for the propagation algo. This will determine the maximum number of exact matches there can be in a propagation chain between a query image and propagated matches.
+- `8`: (backend param) if set to `true`, propagated matches must come from the regions selected in `1`
+
+Backend / frontend params:
+- **backend params** will trigger a `fetch` to get new data, if needed. This query is done in `SimilarityMatches` and `PropagatedMatches`. There is scoping and change tracking to avoid running any unnecessary query.
+- **frontend params** will simply trigger a frontend filtering. This is done in `SimilarRegions`
