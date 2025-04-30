@@ -2,8 +2,6 @@
 
 Module: `front/app/webpack/src/regions/similarity`
 
-URL: ``
-
 Django Database table: `RegionPair`
 
 ---
