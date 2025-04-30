@@ -89,7 +89,7 @@ const resetOverlayParams = () => {
 
 |`ModalSimilaritySideBySide`                                    |`ModalSimilarityOverlay`                                        |
 |---------------------------------------------------------------|----------------------------------------------------------------|
-| ![ModalSimilaritySideBySide](./img/ModalSimilaritySideBySide) | ![ModalSimilarityOverlay](./img/ModalSimilarityOverlay)] |
+| ![ModalSimilaritySideBySide](./img/ModalSimilaritySideBySide.png) | ![ModalSimilarityOverlay](./img/ModalSimilarityOverlay.png)] |
 
 ### `ModalQueryExpansion`
 
