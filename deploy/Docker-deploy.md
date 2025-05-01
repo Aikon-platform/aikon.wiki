@@ -12,10 +12,10 @@ When deploying AIKON for the first time, you will need to set up the environment
 Unfold the following section to display the guide that will walk you through the necessary steps.
 
 <details>
-<summary><h3>👆Click to see pre-requisites</h3></summary>
+<summary><h4>👆Click to see pre-requisites</h4></summary>
 
-#### 📑 System requirements
-Install is recommended on a machine with Ubuntu >= 22.04 LTS with root access.
+### 📑 System requirements
+Install is recommended on a machine with Ubuntu >= 20.04 LTS with root access.
 
 You have installed the following packages:
 - [Docker](https://docs.docker.com/engine/install/ubuntu/)
@@ -23,7 +23,7 @@ You have installed the following packages:
 - [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)
 - [Nginx](https://www.digitalocean.com/community/tutorials/how-to-install-nginx-on-ubuntu-22-04)
 
-#### 👤 Configure user
+### 👤 Configure user
 
 Add the user to the docker group to allow it to run docker commands without sudo:
 ```bash
@@ -32,9 +32,9 @@ su - ${USER} # Reload session for the action to take effect
 id -u ${USER} # Get uid of user
 ```
 
-Make note of user uid – you'll need to provide it in `docker/.env` later.
+Make note of user uid – you'll need to provide it in `docker/.env` (`USERID`) later.
 
-#### 🔐 SSL certificate
+### 🔐 SSL certificate
 
 To access the application, you need a domain name. This domain must be accessible through HTTPS.
 
@@ -56,7 +56,10 @@ sudo chown root:root /etc/ssl/private/<your_ssl_certificate_key>.key
 
 Make note of these file paths – you'll need to reference them in your environment variables later (`SSL_KEY` / `SSL_CERTIFICATE`)
 
-#### 🐱 Git initialization
+Using `nginx_external.conf` generated at first build, you will later finish configuring the web server on the host machine : 
+see [Serve section](#-serve) fur further instructions.
+
+### 🐱 Git initialization
 
 In order to clone the repository, you need to configure the SSH access to GitHub:
 
@@ -65,7 +68,7 @@ In order to clone the repository, you need to configure the SSH access to GitHub
 - [Add SSH key](https://github.com/settings/ssh/new) to your GitHub account
 - Clone the repository `git clone git@github.com:Aikon-platform/aikon.git`
 
-#### 🏹 External services
+### 🏹 External services
 
 **Geonames**: Create a [Geonames](https://www.geonames.org/login) account and activate it.
 
@@ -74,7 +77,7 @@ In order to clone the repository, you need to configure the SSH access to GitHub
 
 ## 🚀 Deploy
 
-> Once everything is set up, only this section is relevant for deploying the application.
+> ✅ Once everything is set up, only [***the Deploy section***](#-deploy) is relevant for deploying the application.
 
 <details>
   <summary><h3>🎣 Click to see instructions for code update</h3></summary>
@@ -82,6 +85,18 @@ In order to clone the repository, you need to configure the SSH access to GitHub
 Before updating your application code, follow these steps to ensure a smooth update process:
 
 <h4>Check code difference</h4>
+
+> #### TLDR;
+> ```bash
+> # Preview incoming changes
+> gdiff
+> 
+> # Backup code / data / files
+> bash backup.sh
+> 
+> # Update code
+> git pull
+> ```
 
 To easily view changes between your local code and the remote repository before pulling, you can add the following 
 alias to your `~/.bashrc` file by running the command below:
@@ -113,19 +128,21 @@ If the changes look reasonable, create a backup branch of your current productio
 PROD_BRANCH=<your_prod_branch_name>
 
 # delete the legacy branch if it already exists
-git branch -d $PROD_BRANCH_legacy
+git branch -d "${PROD_BRANCH}_legacy"
 
 # create a new branch with the current code
-git switch -c $PROD_BRANCH_legacy
+git switch -c "${PROD_BRANCH}_legacy"
 
 # push the backup branch to the remote repository
-git push -u origin $PROD_BRANCH_legacy
+git push -u origin "${PROD_BRANCH}_legacy"
+
+# Switch back to main branch
+git switch $PROD_BRANCH
 ```
 
-Then, you can switch back to the main branch and pull the latest changes:
+This can be achieved using `bash backup/backup_code.sh` before pulling the latest changes:
 
 ```bash
-git switch $PROD_BRANCH
 git pull
 ```
 
