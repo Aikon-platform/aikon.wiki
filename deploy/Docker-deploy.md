@@ -646,3 +646,19 @@ docker pull ubuntu:22.04
 ### 🐘 Postgres version
 
 - trouble shoot : cas de migration sur différentes versions de postgres
+
+### 💢 Redis
+
+#### `failed to bind port 0.0.0.0:6379/tcp [...] address already in use`
+
+- **diagnostic**:`bash docker.sh (stop|restart)` may fail to actually stop Redis. In this case, you won't be able to restart Redis to finish the build.
+
+- **troubleshoot**: after `bash docker.sh stop`, run any of the following:
+    - `redis-cli ping`. if it returns `PONG`, then Redis is still running and needs to be killed 
+    - `sudo lsof -i -P -n | grep <redis_port>` to see if the port is still in use
+
+- **fix**: 
+    ```bash
+    sudo systemctl stop redis
+    ```
+
