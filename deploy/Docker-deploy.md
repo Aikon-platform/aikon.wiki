@@ -156,13 +156,17 @@ You can also back up your data (database, mediafiles and annotations): see [Data
 
 ### ⚒️ Build
 
-To build the application, you can run the following script:
+To update the application, you can run the following script:
 
 ```bash
 cd aikon/front/docker
 bash docker.sh build
+```
 
-# bash docker.sh {start|stop|restart|update|build|log} ?[container_name]
+Many actions can be performed using the `docker.sh` script:
+
+```bash
+bash docker.sh {start|stop|restart|update|build|log} ?[container_name]
 # if a container_name is provided, only this container will be started/stopped/restarted/...
 ```
 
@@ -205,18 +209,22 @@ curl -i localhost:$NGINX_PORT/test
 ### 🔧 Post-build
 
 Once built, few commands might be useful to complete setup of the application:
-```bash
-# collect django static files inside web container
-docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py collectstatic --noinput
 
-# create django migrations
-docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py makemigrations
-# run django migrations
-docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py migrate
-
-# generate json indexation of witnesses
-curl -i localhost:$NGINX_PORT/search/json-generation
-```
+1. Manually execute command to collect static files and run migrations (normally done automatically in `Dockerfile` with `manage.sh`):
+    ```bash
+    # collect django static files inside web container
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py collectstatic --noinput
+    
+    # create django migrations
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py makemigrations
+    # run django migrations
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py migrate
+    ```
+2. Reindex the `json` property of searchable records for the database 
+    ```bash
+    # generate json indexation of witnesses
+    curl -i localhost:$NGINX_PORT/search/json-generation
+    ```
 
 ### 📮 Serve
 
@@ -241,8 +249,10 @@ The `init.sh` script should already have created the config file for you 🥳: `
 sudo cp nginx_external.conf /etc/nginx/sites-available/aikon
 # create symbolic link to sites-enabled
 sudo ln -s /etc/nginx/sites-available/aikon /etc/nginx/sites-enabled/
-# restart nginx (run this command each time you modify the external nginx config file)
-sudo systemctl restart nginx
+# test nginx configuration is correct
+sudo nginx -t
+# 🔄 restart nginx (run this command each time you modify the external nginx config file)
+sudo systemctl reload nginx
 ```
 
 The docker nginx (`docker/nginx.conf`) orchestrates the internal traffic between the containers, 
@@ -635,4 +645,4 @@ docker pull ubuntu:22.04
 
 ### 🐘 Postgres version
 
-- trouble shoot : cas de migration sur différentes version de postgres
+- trouble shoot : cas de migration sur différentes versions de postgres
