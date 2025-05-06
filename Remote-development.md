@@ -235,5 +235,21 @@ Then, **configure your SSH**. You need to edit your `~/.ssh/config` file to have
 TODO: find a way to have access to Python venv, hints and completion in VSCodium remote.
 
 
+#### Troubleshooting: manual install
 
+Remote working is done by installing a Codium server on your remote machine. In some cases, it fails.
+
+You will need to install the remote server matching your Codium version and system architecture manually.
+
+Everything here must be run in the remote server. Before proceeding, ensure you have an internet:
+
+```bash
+curl https://www.wikipedia.org/
+```
+
+Then, look at the Codium console. It will have outputted an error message, and before that, the entire VSCodium-server install script. 
+
+1. copy this script
+2. paste it in a file named `codium-server-install.sh` on the remote server
+3. `bash codium-server-install.sh`
 
