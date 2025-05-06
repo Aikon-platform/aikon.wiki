@@ -247,6 +247,8 @@ Everything here must be run in the remote server. Before proceeding, ensure you 
 curl https://www.wikipedia.org/
 ```
 
+If there is an internet access issue, the install won't work. It's very probably a proxy issue
+
 Then, look at the Codium console. It will have outputted an error message, and before that, the entire VSCodium-server install script. 
 
 1. copy this script
