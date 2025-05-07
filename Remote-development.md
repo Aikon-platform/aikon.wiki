@@ -232,9 +232,6 @@ Then, **configure your SSH**. You need to edit your `~/.ssh/config` file to have
 3. open the `Explorer` and select your working folder like you would on your local machine.
 4. all done 🪩  🪩  🪩  
 
-TODO: find a way to have access to Python venv, hints and completion in VSCodium remote.
-
-
 #### Troubleshooting: manual install
 
 Remote working is done by installing a Codium server on your remote machine. In some cases, it fails.
