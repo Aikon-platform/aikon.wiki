@@ -232,6 +232,20 @@ Then, **configure your SSH**. You need to edit your `~/.ssh/config` file to have
 3. open the `Explorer` and select your working folder like you would on your local machine.
 4. all done 🪩  🪩  🪩  
 
+#### View the app in the browser
+
+2 methods:
+
+- `ctrl+shift+p`: open the command palette
+- type "*Copy forwarded port address*"
+- copy the proper port and open in navigator
+
+OR
+
+- `ctrl+\``: open a terinal (if it is not open aldready)
+- open the `Ports` tab
+- find the port you want to view in a browser (API, Front...) and open the address shown in the `Forwarded address` in a navigator
+
 #### Troubleshooting: manual install
 
 Remote working is done by installing a Codium server on your remote machine. In some cases, it fails.
