@@ -226,6 +226,18 @@ Once built, few commands might be useful to complete setup of the application:
     curl -i localhost:$NGINX_PORT/search/json-generation
     ```
 
+3. Execute custom commands (defined in `front/app/webapp/management/commands/`):
+    ```bash
+    # clear cache (notably for similar pairs retrieval)
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clear_cache
+    
+    # relaunch the process of digitization conversion (e.g. when a pdf wasn't correctly turn into jpg)
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization
+    
+    # make sure regions pairs do not contain duplicates, incorrect image names or swapped regions ids
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clean_regionpairs
+    ```
+
 ### 📮 Serve
 
 Even though we have a nginx service inside among the containers, we need to configure the external nginx service 
