@@ -225,7 +225,6 @@ Once built, few commands might be useful to complete setup of the application:
     # generate json indexation of witnesses
     curl -i localhost:$NGINX_PORT/search/json-generation
     ```
-
 3. Execute custom commands (defined in `front/app/webapp/management/commands/`):
     ```bash
     # clear cache (notably for similar pairs retrieval)
@@ -236,6 +235,14 @@ Once built, few commands might be useful to complete setup of the application:
     
     # make sure regions pairs do not contain duplicates, incorrect image names or swapped regions ids
     docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clean_regionpairs
+    ```
+4. Access inside Django app container
+    ```
+    # inside aikon/ directory
+    docker exec -it docker-web-1 bash
+
+    # open Django interactive shell
+    /home/aikon/venv/bin/python /home/aikon/app/manage.py shell
     ```
 
 ### 📮 Serve
