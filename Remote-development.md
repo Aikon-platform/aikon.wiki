@@ -82,12 +82,14 @@ To enable all features during development, you can run your code on a remote GPU
 > bash run.sh
 > ```
 
-## 4️⃣ Configure PyCharm to work remotely
+## 4️⃣ Configure your IDE to work remotely
 
 > 🎯 **GOAL**: code locally, execute remotely
 
-You can use [VScode](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack) 
-or Pycharm to work on remote machine. 
+You can use [VScode](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack), [VSCodium (OSS fork of VSCode)](https://vscodium.com/) 
+or [Pycharm](https://www.jetbrains.com/pycharm/) to work on remote machine. 
+
+### PyCharm
 
 This tutorial will focus on Pycharm: you will learn to configure Pycharm to synchronize one of your local projects 
 on a remote server: you code on your computer and Pycharm `scp` automatically the files.
@@ -97,14 +99,14 @@ To summarize:
 - you code on your local machine
 - you access the remote application on your browser with `localhost:<local-port>`
 
-### Install Pycharm
+#### Install Pycharm
 
 You can get free JetBrains licence (Pycharm Professional Edition and more) by applying 
 for [Student & Teachers educational licence](https://www.jetbrains.com/shop/eform/students).
 
 You can also download and use the [free version](https://www.jetbrains.com/pycharm/download/).
 
-### Create remote directory for the app
+#### Create remote directory for the app
 
 1. Connect to remote machine
     ```bash
@@ -120,7 +122,7 @@ You can also download and use the [free version](https://www.jetbrains.com/pycha
     python3.10 -m venv venv
     ```
 
-### Configure python interpreter for the Pycharm project
+#### Configure python interpreter for the Pycharm project
 
 1. Create a new project in Pycharm by cloning repository (`Pycharm` > Clone repository) or with command line
    ```bash
@@ -144,7 +146,7 @@ You can also download and use the [free version](https://www.jetbrains.com/pycha
     
 5. Click `Create` and the files from your project should be copied on the remote machine (progress bar at the bottom of the window)
 
-### Working locally on remote machine
+#### Working locally on remote machine
 
 > The project file structure should now be synchronized to the remote folder, thus any modification done locally should be mirrored to the distant folder<br>
 > ⚠️ Modifications are synchronized only when the file is saved, thus, if files are modified using `git pull` or `scp` for instance, changes will not be dispatched
@@ -173,3 +175,94 @@ scp -r <gpu>:~/aikon-dev/front/app/mediafiles front/app/
 # task results (e.g. similarity)
 scp -r <gpu>:~/aikon-dev/api/data/similarity/results api/data/similarity/
 ```
+
+### VSCode
+
+Set up the proprietary [Remote Development](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack) extension for VSCode.
+
+### VSCodium
+
+VSCodium is an open-source fork of VSCode. Basically, the code of VSCode is open, but the binaries are proprietary, and VSCodium offers open-source alternatives of those binaries. Codium has the exact same features as VSCode.
+
+On Codium, the VSCode extension *Remote Development* can't be used. Instead, use [Open Remote - SSH](https://open-vsx.org/extension/jeanp413/open-remote-ssh).
+
+See [this issue](https://github.com/VSCodium/vscodium/discussions/693) for more details.
+
+#### Install VSCodium
+
+[See the Docs](https://vscodium.com/#use-a-package-manager-providing-vscodium-in-their-repository)
+
+```bash
+# macOS install
+brew install --cask vscodium
+
+# debian/ubuntu install (you just need to add the repo to apt and then install)
+wget -qO - https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg \
+    | gpg --dearmor \
+    | sudo dd of=/usr/share/keyrings/vscodium-archive-keyring.gpg
+
+echo 'deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/vscodium-archive-keyring.gpg] https://download.vscodium.com/debs vscodium main' \
+    | sudo tee /etc/apt/sources.list.d/vscodium.list
+
+sudo apt update && sudo apt install codium
+```
+
+Then, just launch Codium. In a terminal, type:
+
+```bash
+codium
+```
+
+#### Install and configure `Open Remote - SSH` extension
+
+First, **install the extension**:
+1. open the extension menu (`ctrl+shift+x`) 
+2. type `Open Remote - SSH` in the search bar
+3. click on the extension 
+4. then click `Install` 
+
+![vscodium_remote_install](./img/vscodium_remote_install.png)
+
+Then, **configure your SSH**. You need to edit your `~/.ssh/config` file to have access to the remote servers you want to develop on. See `1️⃣ SSH config` above.
+
+#### Code away !
+
+1. open the new `Remote explorer` tab
+2. select your server and click on `Connect to host in a new window`. A new Codium window connected to your SSH remote device will open. 
+3. open the `Explorer` and select your working folder like you would on your local machine.
+4. all done 🪩  🪩  🪩  
+
+#### View the app in the browser
+
+2 methods:
+
+- `ctrl+shift+p`: open the command palette
+- type "*Copy forwarded port address*"
+- copy the proper port and open in navigator
+
+OR
+
+- `ctrl+\``: open a terinal (if it is not open aldready)
+- open the `Ports` tab
+- find the port you want to view in a browser (API, Front...) and open the address shown in the `Forwarded address` in a navigator
+
+#### Troubleshooting: manual install
+
+Remote working is done by installing a Codium server on your remote machine. In some cases, it fails.
+
+You will need to install the remote server matching your Codium version and system architecture manually.
+
+Everything here must be run in the remote server. Before proceeding, ensure you have an internet:
+
+```bash
+curl https://www.wikipedia.org/
+```
+
+If there is an internet access issue, the install won't work. It's very probably a proxy issue
+
+Then, look at the Codium console. It will have outputted an error message, and before that, the entire VSCodium-server install script. 
+
+1. copy this script
+2. paste it in a file named `codium-server-install.sh` on the remote server
+3. `bash codium-server-install.sh`
+

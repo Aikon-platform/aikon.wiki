@@ -230,6 +230,25 @@ Once built, few commands might be useful to complete setup of the application:
     # generate json indexation of witnesses
     curl -i localhost:$NGINX_PORT/search/json-generation
     ```
+3. Execute custom commands (defined in `front/app/webapp/management/commands/`):
+    ```bash
+    # clear cache (notably for similar pairs retrieval)
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clear_cache
+    
+    # relaunch the process of digitization conversion (e.g. when a pdf wasn't correctly turn into jpg)
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization
+    
+    # make sure regions pairs do not contain duplicates, incorrect image names or swapped regions ids
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clean_regionpairs
+    ```
+4. Access inside Django app container
+    ```
+    # inside aikon/ directory
+    docker exec -it docker-web-1 bash
+
+    # open Django interactive shell
+    /home/aikon/venv/bin/python /home/aikon/app/manage.py shell
+    ```
 
 ### 📮 Serve
 
@@ -716,4 +735,18 @@ If you encounter errors like:
     # If successful, rebuild search indices
     curl -i localhost:${NGINX_PORT}/search/json-generation
     ```
-   
+
+### 💢 Redis
+
+#### `failed to bind port 0.0.0.0:6379/tcp [...] address already in use`
+
+- **diagnostic**:`bash docker.sh (stop|restart)` may fail to actually stop Redis. In this case, you won't be able to restart Redis to finish the build.
+
+- **troubleshoot**: after `bash docker.sh stop`, run any of the following:
+    - `redis-cli ping`. if it returns `PONG`, then Redis is still running and needs to be killed 
+    - `sudo lsof -i -P -n | grep <redis_port>` to see if the port is still in use
+
+- **fix**: 
+    ```bash
+    sudo systemctl stop redis
+    ```
