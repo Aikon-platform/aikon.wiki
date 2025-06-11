@@ -721,8 +721,8 @@ If you encounter errors like:
     docker exec -i -e PGPASSWORD="$POSTGRES_PASSWORD" "$DB_CONTAINER" \
         psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
         < "$BACKUP_FILE"
+    # docker exec -i front_db_1 pg_restore -U $DB_USER -d $DB_NAME < $BACKUP_FILE
     ```
-[//]: # (docker exec -i front_db_1 pg_restore -U $DB_USER -d $DB_NAME < $BACKUP_FILE)
 5. Verify restoration
     ```bash
     docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" \
