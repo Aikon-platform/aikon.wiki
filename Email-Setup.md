@@ -31,6 +31,9 @@ under construction
 In the [`.env` file](https://github.com/Aikon-platform/aikon/blob/d6f0607174e91affb73084accf6c522ba5c93dee/front/app/config/.env.template#L85), update the environment variables with your configuration.
 
 ```python
+# Gmail uses 587 for TLS, 465 for SSL
+EMAIL_PORT="587"
+
 # SMTP server domain
 EMAIL_HOST=smtp.gmail.com
 
