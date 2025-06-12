@@ -7,10 +7,23 @@ In the treatment request form, users can check a **Notify by email** box to rece
 To handle the mail transfer, we rely on the Gmail SMTP server to avoid the emails being classified as spam. **A Gmail address is required to proceed.**
 
 ### Gmail Configuration
+
 - Enable [two-step authentication](https://safety.google/security/security-tips/) for the account you wish to use
 - Create an [app password](https://myaccount.google.com/apppasswords) linked to your account
 
-The generated password is used in the platform dotenv `.env` file.
+The generated password is used in the platform `.env` file.
+
+```python
+# SMTP server domain
+EMAIL_HOST=smtp.gmail.com
+
+# Email address to send alert emails
+EMAIL_HOST_USER=your_address@gmail.com
+
+# App password for email address
+EMAIL_HOST_PASSWORD=yourapppasswordwithoutspaces
+```
+
 ### Institutional SMTP Server
 under construction
 ## Setting Variables
