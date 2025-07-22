@@ -7,7 +7,12 @@
 - [Deploying without Docker](https://github.com/Aikon-platform/aikon/wiki/Deploy-without-Docker)
 
 ## Web application
-- [Svelte views](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-0-Main)
+- **Frontend**
+    - [Svelte Regions view](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-0-Main)
+    - [Svelte Similarity view](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-1-Similarity)
+    - [Svelte Vectorization view](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-3-Vectorization)
+    - [Svelte modals](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-2-Modals)
+    - [Svelte utils](https://github.com/Aikon-platform/aikon/wiki/Frontend-Svelte-Utils)
 - [Email Setup](https://github.com/Aikon-platform/aikon/wiki/Email-Setup)
 - [API task management](https://github.com/Aikon-platform/aikon-api/wiki#task-workflow)
 
