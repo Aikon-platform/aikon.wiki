@@ -13,8 +13,10 @@
     - [Svelte Vectorization view](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-3-Vectorization)
     - [Svelte modals](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-2-Modals)
     - [Svelte utils](https://github.com/Aikon-platform/aikon/wiki/Frontend-Svelte-Utils)
-- [Email Setup](https://github.com/Aikon-platform/aikon/wiki/Email-Setup)
-- [API task management](https://github.com/Aikon-platform/aikon-api/wiki#task-workflow)
+
+- **Backend**
+    - [Email Setup](https://github.com/Aikon-platform/aikon/wiki/Email-Setup)
+    - [API task management](https://github.com/Aikon-platform/aikon-api/wiki#task-workflow)
 
 ## Utils
 - [Install with windows]()
