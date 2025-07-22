@@ -19,5 +19,5 @@
     - [API task management](https://github.com/Aikon-platform/aikon-api/wiki#task-workflow)
 
 ## Utils
-- [Install with windows]()
+- [Install with windows](https://github.com/Aikon-platform/aikon/wiki/Windows-install)
 - [Remote development](https://github.com/Aikon-platform/aikon/wiki/Remote-development)
