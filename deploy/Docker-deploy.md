@@ -2,12 +2,12 @@
 
 ## Table of contents
 
-> 1. [Machine setup](#-machine-setup-)
-> 2. [Deploy](#-deploy-)
-> 3. [`docker` setup](#-docker-setup-)
-> 4. [Troubleshooting](#-troubleshooting-)
+> 1. [Machine setup](#F⃣-machine-setup-)
+> 2. [Deploy](#F⃣-deploy-)
+> 3. [`docker` setup](#F⃣-docker-setup-)
+> 4. [Troubleshooting](#F⃣-troubleshooting-)
 
-## ‍1️⃣ Machine setup 💻
+## 1️⃣ Machine setup 💻
 When deploying AIKON for the first time, you will need to set up the environment and build the application. 
 Unfold the following section to display the guide that will walk you through the necessary steps.
 
