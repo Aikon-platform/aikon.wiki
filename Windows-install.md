@@ -59,3 +59,35 @@ mvn jetty:run -Djetty.port=8888
 front\venv\Scripts\celery -A app.config.celery worker -B -c 1 --loglevel=INFO -P threads 
 front\venv\Scripts\celery -A app.config.celery beat --schedule="front\celery\celerybeat-schedule" --loglevel=INFO
 front\venv\Scripts\python app/manage.py runserver localhost:8000
+
+### Scripts to run app
+
+`aikon.bat`
+```bat
+@call venv\Scripts\activate
+@call run\celery
+@call run\cantaloupe
+@call run\sas
+@call run\api
+```
+
+In a `run/` folder:
+`celery.bat`
+```bat
+start "terminalfront" /d front call startfront
+```
+
+`api.bat`
+```bat
+start "terminal api" api\venv\Scripts\flask --app api.app.main run --debug -p 5001 && api\venv\Scripts\dramatiq api.app.main -t 1 -p 1 &
+```
+
+`cantaloupe.bat`
+```bat
+start "cantaloupe" /d front\cantaloupe java -Dcantaloupe.config=cantaloupe.properties -Xmx2g -jar cantaloupe-4.1.11.war
+```
+
+`sas.bat`
+```bat
+start "lanceursas" /d front\sas mvn jetty:run -Djetty.port=8888
+```
