@@ -10,13 +10,17 @@
 ## Install app
 
 ### Création des fichiers d'environnements
-front/app/config/.env => surtout changer MEDIA_DIR / GEONAMES_USER / POSTGRES_PASSWORD / SECRET_KEY
-front/cantaloupe/.env => CANTALOUPE_DIR / CANTALOUPE_IMG = MEDIA_DIR+\img\
-cehrcher+remplacer => front/cantaloupe.properties
-api/.env => INSTALLED_APPS / HUGGING_FACE_HUB_TOKEN
-api/.env.dev => rien changer
 
-### Install environnement virtuel
+Copy `.env.template` to create `.env` files
+
+- `front/app/config/.env` => mainly change MEDIA_DIR / GEONAMES_USER / POSTGRES_PASSWORD / SECRET_KEY
+- `front/cantaloupe/.env` => CANTALOUPE_IMG = MEDIA_DIR+\img\
+  `front/cantaloupe.properties` => find/replace values defined in `cantaloupe/.env`
+- `api/.env` => INSTALLED_APPS / HUGGING_FACE_HUB_TOKEN
+- `api/.env.dev` => do not change values
+
+### Install virtual env
+```
 front/venv : python3.10 -m venv front\venv
 front\venv\Scripts\activate.bat
 pip install --upgrade pip
@@ -27,9 +31,11 @@ api/venv: python3.10 -m venv front\venv
 pip install "wheel>=0.45.1"
 pip install -r requirements-dev.txt
 pip install python-dotenv
-pre-commit install (facultatif)
+pre-commit install # optional
+```
 
 ### Database
+```
 psql -U postgres (connexion avec le mot de passe defini à l'install de postgresql) => changer les variables pour celles definies dans front/app/.env
 CREATE USER $db_user WITH PASSWORD '$db_psw';
 ALTER ROLE $db_user SET client_encoding TO 'utf8';
@@ -43,22 +49,31 @@ ALTER DATABASE $db_name OWNER TO $db_user;
 \q
 front\Scripts\python.exe front\app\manage.py migrate
 front\Scripts\python.exe front\app\manage.py createsuperuser
+```
 
 ## Run app
 ### API
-api\venv\Scripts\flask --app app.main run --debug -p 5001 && api\venv\Scripts\dramatiq app.main -t 1 -p 1 &
+```
+api\venv\Scripts\flask --app app.main run --debug -p 5001 && api\venv\Scripts\dramatiq app.main -t 1 -p 1
+```
 
 ### Cantaloupe
 dans le dossier cantaloupe
+```
 java -Dcantaloupe.config=cantaloupe.properties -Xmx2g -jar cantaloupe-4.1.11.war
+```
 
 ### SAS
+```
 mvn jetty:run -Djetty.port=8888
+```
 
 ### FRONT
+```
 front\venv\Scripts\celery -A app.config.celery worker -B -c 1 --loglevel=INFO -P threads 
 front\venv\Scripts\celery -A app.config.celery beat --schedule="front\celery\celerybeat-schedule" --loglevel=INFO
 front\venv\Scripts\python app/manage.py runserver localhost:8000
+```
 
 ### Scripts to run app
 
