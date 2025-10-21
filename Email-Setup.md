@@ -4,9 +4,10 @@ In the treatment request form, users can check a **Notify by email** box to rece
 ![Screenshot from 2025-04-28 11-23-38](https://github.com/user-attachments/assets/6ab4c7b8-d02f-4ed6-8d5d-c1ec10af9290)
 
 ## SMTP Server Setup
-To handle the mail transfer, we rely on the Gmail SMTP server to avoid the emails being classified as spam. **A Gmail address is required to proceed.**
 
 ### Gmail Configuration
+
+To handle the mail transfer, we rely on the Gmail SMTP server to avoid the emails being classified as spam. **A Gmail address is required to proceed.**
 
 - Enable [two-step authentication](https://safety.google/security/security-tips/) for the account you wish to use
 - Create an [app password](https://myaccount.google.com/apppasswords) linked to your account
@@ -28,18 +29,16 @@ EMAIL_HOST_PASSWORD=yourapppasswordwithoutspaces
 
 > 🚧 under construction
 
-Test if port open (test with different ports `25` `465` `587` `2525`)
-```
+Test if the SMTP port is accessible (common ports: `25`, `465`, `587`, `2525`):
+```bash
 telnet localhost 25
 ```
 
-Once connected, try sending email (copy each line after line)
-Change `noreply@your-institution-domain.com` (for instance `noreply@enpc.fr`)
-And `your.email@domain.com` to your real email address.
+Once connected, send a test email by entering each line sequentially:
 
 ```
 EHLO localhost
-MAIL FROM:<noreply@domain.com>
+MAIL FROM:<noreply@your-institution.domain>
 RCPT TO:<your.email@domain.com>
 DATA
 Subject: Test
@@ -48,59 +47,58 @@ Test message
 QUIT
 ```
 
-If you receive an email, it works so
-you should add these to docker-compose.yml
+Replace `noreply@your-institution.domain` with your institution's sender address (e.g. `noreply@enpc.fr`) and `your.email@domain.com` with your actual email.
+
+If the test email is received, add to `docker-compose.yml`:
+```yml
+web:
+  extra_hosts:
+    - "smtp:host-gateway"
 ```
-extra_hosts:
-  - "smtp:host-gateway"
-```
-then define your .env like so
-```
-# SMTP server for sending emails (e.g., 'smtp.gmail.com' or 'localhost' for local use).
-EMAIL_HOST=localhost
 
-# Port for SMTP (25 for unencrypted, 587 for TLS, 465 for SSL)
-EMAIL_PORT=25
+then configure `.env` with your SMTP settings:
 
-# SMTP server username (usually the email address)
-EMAIL_HOST_USER=
-
-# SMTP server password (password of the EMAIL_HOST_USER)
-EMAIL_HOST_PASSWORD=
-
-# Default 'From' email address for outgoing emails
-DEFAULT_FROM_EMAIL=noreply@domain.com
-
-# Email where to send server-generated messages (e.g., errors, notifications)
+```bash
+EMAIL_HOST=smtp
+EMAIL_PORT=25            # or your working port
+EMAIL_HOST_USER=         # leave empty
+EMAIL_HOST_PASSWORD=     # leave empty
+DEFAULT_FROM_EMAIL=noreply@your-institution.domain
 SERVER_EMAIL=your.email@domain.com
 ```
 
-if test_email command does not work
--> Timeout : make firewall accept connexion coming from container 
+Inside 'docker/` folder, try configuration with
 ```
+docker compose exec web /home/aikon/venv/bin/python /home/aikon/app/manage.py test_email --to your.email@domain.com
+```
+
+#### Troubleshooting
+
+**Connection timeout:** Allow container traffic through firewall
+
+```bash
+# Get container subnet
 docker network inspect aikondemo_demo_network --format '{{(index .IPAM.Config 0).Subnet}}'
-# use IP address
-sudo ufw allow in from $IP_ADDRESS to any port 25 proto tcp
+
+# Allow traffic from container subnet (replace <SUBNET> with actual address)
+sudo ufw allow in from <SUBNET> to any port 25 proto tcp
 ```
 
--> Still connexion error
-Modify postfix config `sudo vi /etc/postfix/main.cf`
-```
-inet_interfaces = all # modify
-mynetworks = .... $IP_ADDRESS # add afterwards
-```
-
-Then `sudo systemctl restart postfix`
-
-Inside the `docker/` folder
-Restart your container `bash docker.sh restart`
-Then test email
-```
-docker compose exec web /home/aikon/venv/bin/python /home/aikon/app/manage.py test_email
+**Connection still failing:** Configure Postfix `sudo vi /etc/postfix/main.cf`
+```conf
+inet_interfaces = all
+mynetworks = 127.0.0.0/8 [::ffff:127.0.0.0]/104 ... ... ... <SUBNET>
 ```
 
-## Setting Variables
-### SMTP Authentication
+Inside the `docker/` folder, restart services and test email configuration
+```bash
+sudo systemctl restart postfix
+bash docker.sh restart
+docker compose exec web /home/aikon/venv/bin/python /home/aikon/app/manage.py test_email --to your.email@domain.com
+```
+
+## Email variables
+
 In the [`.env` file](https://github.com/Aikon-platform/aikon/blob/d6f0607174e91affb73084accf6c522ba5c93dee/front/app/config/.env.template#L85), update the environment variables with your configuration.
 
 ```python
@@ -119,9 +117,7 @@ EMAIL_HOST_PASSWORD=yourapppassword
 
 - `EMAIL_HOST`: SMTP server used for sending email. For Gmail, use `smtp.gmail.com`
 - `EMAIL_HOST_USER`: Username for the SMTP server. For Gmail, use the Gmail address used to generate the app password
-- `EMAIL_HOST_PASSWORD`: Password for the SMTP server. For Gmail, use the app password generated in the previous step
-
-⚠️ If the `EMAIL_HOST_USER` and the `EMAIL_HOST_PASSWORD` are not set, Django will not attempt to send emails.
+- `EMAIL_HOST_PASSWORD`: Password for the SMTP server. For Gmail, use the app password generated in the next step
 
 In the platform [settings](https://github.com/Aikon-platform/aikon/tree/main/front/app/config/settings), the Django email back end is defined by the `EMAIL_BACKEND` variable.
 
