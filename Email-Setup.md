@@ -25,7 +25,80 @@ EMAIL_HOST_PASSWORD=yourapppasswordwithoutspaces
 ```
 
 ### Institutional SMTP Server
-under construction
+
+> 🚧 under construction
+
+Test if port open (test with different ports `25` `465` `587` `2525`)
+```
+telnet localhost 25
+```
+
+Once connected, try sending email (copy each line after line)
+Change `noreply@your-institution-domain.com` (for instance `noreply@enpc.fr`)
+And `your.email@domain.com` to your real email address.
+
+```
+EHLO localhost
+MAIL FROM:<noreply@domain.com>
+RCPT TO:<your.email@domain.com>
+DATA
+Subject: Test
+Test message
+.
+QUIT
+```
+
+If you receive an email, it works so
+you should add these to docker-compose.yml
+```
+extra_hosts:
+  - "smtp:host-gateway"
+```
+then define your .env like so
+```
+# SMTP server for sending emails (e.g., 'smtp.gmail.com' or 'localhost' for local use).
+EMAIL_HOST=localhost
+
+# Port for SMTP (25 for unencrypted, 587 for TLS, 465 for SSL)
+EMAIL_PORT=25
+
+# SMTP server username (usually the email address)
+EMAIL_HOST_USER=
+
+# SMTP server password (password of the EMAIL_HOST_USER)
+EMAIL_HOST_PASSWORD=
+
+# Default 'From' email address for outgoing emails
+DEFAULT_FROM_EMAIL=noreply@domain.com
+
+# Email where to send server-generated messages (e.g., errors, notifications)
+SERVER_EMAIL=your.email@domain.com
+```
+
+if test_email command does not work
+-> Timeout : make firewall accept connexion coming from container 
+```
+docker network inspect aikondemo_demo_network --format '{{(index .IPAM.Config 0).Subnet}}'
+# use IP address
+sudo ufw allow in from $IP_ADDRESS to any port 25 proto tcp
+```
+
+-> Still connexion error
+Modify postfix config `sudo vi /etc/postfix/main.cf`
+```
+inet_interfaces = all # modify
+mynetworks = .... $IP_ADDRESS # add afterwards
+```
+
+Then `sudo systemctl restart postfix`
+
+Inside the `docker/` folder
+Restart your container `bash docker.sh restart`
+Then test email
+```
+docker compose exec web /home/aikon/venv/bin/python /home/aikon/app/manage.py test_email
+```
+
 ## Setting Variables
 ### SMTP Authentication
 In the [`.env` file](https://github.com/Aikon-platform/aikon/blob/d6f0607174e91affb73084accf6c522ba5c93dee/front/app/config/.env.template#L85), update the environment variables with your configuration.
