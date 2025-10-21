@@ -25,6 +25,22 @@ EMAIL_HOST_USER=your_address@gmail.com
 EMAIL_HOST_PASSWORD=yourapppasswordwithoutspaces
 ```
 
+#### Troubleshooting
+
+**Connection unexpectedly closed:** Add permit to firewall
+
+```bash
+$ telnet [smtp.gmail.com](http://smtp.gmail.com/) 587
+Trying 64.233.167.108...
+Connected to [smtp.gmail.com](http://smtp.gmail.com/).
+Escape character is '^]'.
+Connection closed by foreign host.
+```
+Ask the webmaster to allow to in firewall
+
+**Proxy resolution:** configure `extra_host`
+See : [Mapping SMTP server to IP](https://github.com/Aikon-platform/aikon/wiki/Docker-deploy#configure-extra_hosts)
+
 ### Institutional SMTP Server
 
 > 🚧 under construction
