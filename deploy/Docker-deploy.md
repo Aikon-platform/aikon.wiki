@@ -30,6 +30,11 @@ Add the user to the docker group to allow it to run docker commands without sudo
 sudo usermod -aG docker $USER # add user to docker group
 su - ${USER} # Reload session for the action to take effect
 id -u ${USER} # Get uid of user
+
+# Try to launch a docker command
+docker ps
+# If it fails (permission denied ...)
+sudo chmod 666 /var/run/docker.sock
 ```
 
 Make note of user uid – you'll need to provide it in `docker/.env` (`USERID`) later.
