@@ -772,13 +772,13 @@ If you encounter errors like:
 
 #### `failed to bind port 0.0.0.0:6379/tcp [...] address already in use`
 
-- **diagnostic**:`bash docker.sh (stop|restart)` may fail to actually stop Redis. In this case, you won't be able to restart Redis to finish the build.
+- **Diagnostic**: an instance of Redis is already running on the host machine
 
-- **troubleshoot**: after `bash docker.sh stop`, run any of the following:
+- **Test**: run the following command to see if it is the cas
     - `redis-cli ping`. if it returns `PONG`, then Redis is still running and needs to be killed 
     - `sudo lsof -i -P -n | grep <redis_port>` to see if the port is still in use
 
-- **fix**: 
+- **Fix**: 
     ```bash
     sudo systemctl stop redis
     ```
