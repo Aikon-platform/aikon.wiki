@@ -1,5 +1,6 @@
 ## Project overview
 - [Data Model](https://github.com/Aikon-platform/aikon/wiki/Data-Model)
+- [Branch management and workflow](https://github.com/Aikon-platform/aikon/wiki/Branch-Workflow)
 - [How to add a new module]()
 
 ## Deployment
