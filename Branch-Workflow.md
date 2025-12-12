@@ -23,6 +23,16 @@ Minimally, an AIKON project should have 3 branches:
 - `dev` is the local work where you do your work
 - `prod` is the branch of the in-production instance of your AIKON app.
 
+### Why and warnings
+
+We have 3 branches and a `prod` branch because **in-production apps often need specific configs** related to the server or the AIKON instance. For example: 
+- a production server may use a proxy that requires specific NGINX configs and Docker options
+- depending on the app's language, there are different database migrations.
+
+😰 **When merging into `prod`, be very careful of:**
+- `front/app/docker`: the Docker folder. Don't blindly overwrite its comments with what comes from `main`. It often contains configs specific to the server and to that app instance.
+- `front/app/webapp/migrations`: migrations change depending on the app's language.
+
 ### Workflow
 
 You work in `dev`, merge with `main` once it's done, then merge `main` into `prod` and from that put in production.
@@ -74,3 +84,26 @@ You work in `dev`, merge with `main` once it's done, then merge `main` into `pro
     git pull origin prod
     ```
 7. **Build your dockers to update your production app**. See [Docker deploy guide](https://github.com/Aikon-platform/aikon/wiki/Docker-deploy)
+
+---
+
+## In practice
+
+In practice, we have a lot more branches and AIKON is deployed on several servers. The workflow stays the same: 
+```
+* *-dev   # all of your dev branches
+* main    # your main stable branch
+* *-prod  # all of your production instance branches. There is typically 1 prod branch per instance +
+1 backup branch
+```
+
+**The workflow is the same**: 
+- do your changes in your dev branch
+- merge main into dev
+- do a PR to merge your dev branch into `main` 
+- do a PR to merge `main` into your prod branch
+- backup your prod branch
+- pull your prod branches and rebuilt your dockers.
+
+For each `*-prod` branch, there is a `*-prod_legacy` backup branch. For example: `aikon-prod` => `aikon-prod_legacy`.
+
