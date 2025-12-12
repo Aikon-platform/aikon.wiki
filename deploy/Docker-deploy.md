@@ -7,6 +7,8 @@
 > 3. [`docker` setup](#3%EF%B8%8F⃣-docker-setup-)
 > 4. [Troubleshooting](#4%EF%B8%8F⃣-troubleshooting-)
 
+See also: [branch management and workflow](https://github.com/Aikon-platform/aikon/wiki/Branch-Workflow)
+
 ## 1️⃣ Machine setup 💻
 When deploying AIKON for the first time, you will need to set up the environment and build the application. 
 Unfold the following section to display the guide that will walk you through the necessary steps.
