@@ -6,6 +6,18 @@ Here, we describe how we handle branches.
 
 ---
 
+## TLDR
+
+1. Merge `main` into `dev`
+2. Make a PR to merge `dev` into `main`
+3. Make a PR to merge `main` into `prod`
+4. On the server's `prod` branch, run `gdiff` 
+5. Backup your current branch: `git checkout -b prod_legacy`
+6. Pull changes: `git pull origin prod`
+6. Build AIKON
+
+---
+
 ## Bare minimum
 
 
@@ -58,8 +70,6 @@ You work in `dev`, merge with `main` once it's done, then merge `main` into `pro
     ```bash
     # start from dev and checkout into main
     git checkout main
-    # check what you'l pull
-    gdiff
     # pull
     git pull origin main
     # checkout into dev and merge. if necessary, fix issues.
@@ -70,20 +80,38 @@ You work in `dev`, merge with `main` once it's done, then merge `main` into `pro
     ```
 3. **Create a pull request** to merge `dev` into `main`. There shouldn't be conflicts.
 4. **Create a pull request** to merge `main` into `prod`. **Be careful with conflicts**. If there are conflicts, try to fix them locally and **not on your prod server**.
+5. **Backup your prod branch** (see [below](#backup-your-prod-branch))
 5. **Pull changes into `prod` on your production server**
     ```bash
     # start from your prod branch 
-    # backup your prod branch into prod_legacy
-    git branch -d prod_legacy  # delete the previous backup branch if necessary
-    git checkout -b prod  # create a new backup branch
-    git push -u prod_legacy  # push remotely
-    git checkout prod  # swith back to prod branch
     # make sure you don't do a messy pull
     gdiff
     # pull changes
     git pull origin prod
     ```
 7. **Build your dockers to update your production app**. See [Docker deploy guide](https://github.com/Aikon-platform/aikon/wiki/Docker-deploy)
+
+### Backup your `prod` branch
+
+Before pulling changes on your server, do a backup of the prod branch. Starting from your `prod` branch,
+
+1. **Delete** the old backup branch
+    ```bash
+    git branch -d prod_legacy
+    ```
+2. **Create** your backup branch
+    ```bash
+    git switch -d prod_legacy
+    ```
+3. **Commit** it
+    ```bash
+    git status  # just to be sure you won't commit any errors
+    git commit -am "[PROD] backup current state"
+    ```
+5. **Push**
+    ```bash
+    git push -u origin prod_legacy
+    ```
 
 ---
 
