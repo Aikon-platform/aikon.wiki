@@ -4,14 +4,14 @@ This document describes the complete lifecycle of a Treatment in the Django fron
 
 ## Overview
 
-1. User selects a `DocumentSet`
-2. User fills `TreatmentForm`: defines `task_type` (`regions`, `similarity`, ...) and subform parameters (`model`, `algorithm`, ...)
-3. Form submission ─► Treatment record creation
-4. `post_save` signal ─► Celery task queued
-5. `treatment.start_task()` ─► POST request to API
-6. [API processing](https://github.com/Aikon-platform/aikon-api/wiki/Task-Workflow) ─► notifications to front
-7. `receive_notification` view calls `treatment.receive_notification()`
-8. Specific task `process_results()` triggers task-specific processing
+1. [**Document selection**](): User selects a `DocumentSet`
+2. [**Treatment Form**](): User fills `TreatmentForm`: defines `task_type` (`regions`, `similarity`, ...) and subform parameters (`model`, `algorithm`, ...)
+3. [**Treatment Creation**](): Form submission results in `Treatment` record creation
+4. [**Task Launch**](): `post_save` signal triggers celery task
+5. [**API Request**](): `treatment.start_task()` sends a POST request to API
+6. [**API processing**](https://github.com/Aikon-platform/aikon-api/wiki/Task-Workflow): notifications to front
+7. [**Processing Notifications**](): `receive_notification` view calls `treatment.receive_notification()`
+8. [**Result Processing**](): Specific task `process_results()` triggers task-specific processing
 
 ## 1. Document Selection
 
