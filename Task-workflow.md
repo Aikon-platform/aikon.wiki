@@ -103,7 +103,7 @@ def _populate_instance(self, instance):
 The view handles form submission and creates the Treatment record:
 
 ```python
-# webapp/views/...
+# webapp/views/admin.py
 class TreatmentCreate(AbstractRecordCreate):
     model = Treatment
     form_class = TreatmentForm
@@ -120,7 +120,7 @@ class TreatmentCreate(AbstractRecordCreate):
 A Django signal automatically triggers task execution when a Treatment is created:
 
 ```python
-# webapp/signals.py (or models/treatment.py)
+# webapp/models/treatment.py
 @receiver(post_save, sender=Treatment)
 def treatment_post_save(sender, instance, created, **kwargs):
     if created:
@@ -186,9 +186,9 @@ def prepare_request(witnesses, treatment_id, parameters=None):
     return tasking.prepare_request(
         witnesses,
         treatment_id,
-        prepare_document,      # function to convert each witness to API format
+        prepare_document,      # function to convert each doc to API format
         "regions",
-        dict({"model": EXTRACTOR_MODEL}, **(parameters or {})),
+        dict({"model": EXTRACTOR_MODEL}, **(parameters or {})), # aggregate form, default and additional parameters
     )
 ```
 
@@ -271,11 +271,39 @@ def receive_notification(self, event, data):
         }, completed=data.get("completed", True))
 ```
 
+| Event | Trigger | Action |
+|-------|---------|--------|
+| `STARTED` | API begins processing | `status = "IN PROGRESS"` |
+| `PROGRESS` | Intermediate results ready, allow to process results as they arrive | `process_results(completed=False)` |
+| `SUCCESS` | Task completed | `process_results(completed=True)` |
+| `ERROR` | Task failed | `on_task_error()` |
+
+```
+PENDING ──┬──► STARTED ──► IN PROGRESS ──┬──► SUCCESS
+          │                              │
+          └────────► ERROR ◄─────────────┘
+              (any failure point)
+```
+
+**Key principle**: Any exception path must call `on_task_error()` to:
+1. Update `Treatment.status` to `"ERROR"`
+2. Optionally notify user via email
+3. Log the error for debugging
+
 ## 8. Result Processing
 
 `process_results` dynamically loads the task-specific processing function:
 
 ```python
+# webapp/models/treatment.py
+def process_results(self, data, completed=True):
+    try:
+        process_task_results(self.task_type, data, completed)
+        if completed:
+            self.on_task_success({"notify": self.notify_email})
+    except Exception as e:
+        self.on_task_error({"error": str(e), "notify": self.notify_email})
+
 # webapp/utils/tasking.py
 def process_task_results(task_name, data, completed=True):
     module = importlib.import_module(f"{task_name}.utils")
@@ -306,6 +334,34 @@ def process_results(data, completed=True):
         
         # Delegate heavy processing to Celery
         process_regions_file.delay(json_content, digit_id, model_name)
+```
+
+---
+
+## Utility: Relaunching Tasks
+
+The `task_request()` function in `tasking.py` allows relaunching a task without going through the form/Treatment creation flow:
+
+```python
+# webapp/utils/tasking.py
+def task_request(task_name, records, treatment_id=None, endpoint="start"):
+    """Utility to send a task request directly, bypassing Treatment creation"""
+    if not treatment_id:
+        # Creates a new Treatment, which triggers post_save → normal flow
+        create_treatment(records, task_name)
+        return True
+
+    # Direct API call for existing treatment (relaunch scenario)
+    payload = prepare_task_request(task_name, records, treatment_id)
+    response = requests.post(url=f"{API_URL}/{task_name}/start", json=payload)
+    return response.status_code == 200
+```
+
+Usage in task modules (e.g., `regions/utils.py`):
+```python
+def regions_request(witnesses, treatment_id):
+    """Relaunch extraction request if automatic process failed"""
+    tasking.task_request("regions", witnesses, treatment_id)
 ```
 
 ---
@@ -377,15 +433,6 @@ form_mapping = {
 
 ---
 
-## Event Flow Summary
-
-| Event | Trigger | Action |
-|-------|---------|--------|
-| `STARTED` | API begins processing | `status = "IN PROGRESS"` |
-| `PROGRESS` | Intermediate results ready | `process_results(completed=False)` |
-| `SUCCESS` | Task completed | `process_results(completed=True)` |
-| `ERROR` | Task failed | `on_task_error()` |
-
 ## Key Files Reference
 
 | File | Purpose |
@@ -397,3 +444,109 @@ form_mapping = {
 | `{task}/utils.py` | Task-specific `prepare_request()`, `process_results()` |
 | `{task}/forms.py` | Task-specific form with `get_api_parameters()` |
 | `{task}/views.py` | Notification endpoint |
+
+---
+
+## Error Handling Critical Points
+
+Since the Treatment is saved **before** the task starts (via `post_save` signal), several failure points require attention:
+
+### 1. Celery Task Launch (`launch_task`)
+
+```python
+# webapp/tasks.py
+@celery_app.task
+def launch_task(treatment):
+    try:
+        witnesses = treatment.get_witnesses()
+        treatment.start_task(witnesses)
+    except Exception as e:
+        # ⚠️ CRITICAL: Treatment exists but task never started
+        # Must update status to prevent orphaned "PENDING" treatments
+        treatment.on_task_error({
+            "error": f"Error when starting the task: {e}",
+            "notify": treatment.notify_email,
+        })
+```
+
+**Risk**: If `get_witnesses()` or `start_task()` fails, the Treatment remains in database with no task running.
+**Mitigation**: `on_task_error()` updates status and notifies user.
+
+### 2. Module Import (`prepare_task_request`)
+
+```python
+# webapp/models/treatment.py → start_task()
+try:
+    parameters = prepare_task_request(self.task_type, witnesses, self.id, self.api_parameters)
+except (ImportError, AttributeError) as e:
+    # ⚠️ CRITICAL: Task module missing or malformed
+    self.on_task_error({
+        "error": "[start_task] Module loading error.",
+        "notify": self.notify_email,
+    }, exception=e)
+    self.save()
+    return
+```
+
+**Risk**: `ADDITIONAL_MODULES` lists a module that doesn't exist or lacks required functions.
+**Mitigation**: Catch import errors, update Treatment status, notify user.
+
+### 3. API Unreachable (`start_task`)
+
+```python
+# webapp/models/treatment.py → start_task()
+api_query = requests.post(url, json=parameters)
+try:
+    api_query.raise_for_status()
+    # ...
+except (requests.RequestException, ValueError, KeyError) as e:
+    # ⚠️ CRITICAL: API down, network error, or malformed response
+    self.on_task_error({
+        "error": "API error when starting task.",
+        "notify": self.notify_email
+    })
+```
+
+**Risk**: API server down, timeout, or returns unexpected format.
+**Mitigation**: Catch request exceptions, mark Treatment as ERROR.
+
+### 4. Notification Endpoint (`receive_notification`)
+
+```python
+# webapp/utils/tasking.py
+def receive_notification(request):
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+        assert "experiment_id" in data
+        assert "event" in data
+    except (ValueError, AssertionError) as e:
+        # ⚠️ Malformed payload from API
+        return {"success": False, "error": f"Invalid payload: {e}"}, 400
+
+    try:
+        treatment = Treatment.objects.get(id=data["experiment_id"])
+    except Treatment.DoesNotExist:
+        # ⚠️ Treatment deleted or ID mismatch
+        return {"success": False, "error": "Treatment not found"}, 400
+```
+
+**Risk**: API sends notification for deleted/non-existent Treatment, or malformed data.
+**Mitigation**: Validate payload, return appropriate HTTP errors.
+
+### 5. Result Processing (`process_results`)
+
+```python
+# {task}/utils.py → process_results()
+for doc_results in results_url:
+    try:
+        response = requests.get(result_url, stream=True)
+        response.raise_for_status()
+        json_content = response.json()
+    except Exception as e:
+        # ⚠️ Result file unavailable or malformed
+        log(f"Could not retrieve annotation from {result_url}", e)
+        continue  # Skip this document, process others
+```
+
+**Risk**: API result URLs expired, files deleted, or JSON malformed.
+**Mitigation**: Log errors, continue processing other documents, raise only if all fail.
