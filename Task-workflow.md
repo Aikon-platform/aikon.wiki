@@ -212,11 +212,12 @@ def prepare_request(records, treatment_id, prepare_document, task_name, paramete
 **Example payload sent to API:**
 ```json
 {
-    "experiment_id": "42",
+    "experiment_id": "1234-abcd-5678-efgh",
     "documents": [
-        {"type": "iiif", "src": "https://example.com/manifest.json", "uid": "digit_123"}
+        {"type": "iiif", "src": "https://app-url/app/iiif/auto/wit3_man186/manifest.json", "uid": "wit3_man186"},
+        {"type": "url_list", "src": "https://app-url/app/urls_list", "uid": "wit3_man186_anno189"},
     ],
-    "notify_url": "https://front.example.com/app/regions/notify",
+    "notify_url": "https://app-url.com/app/regions/notify",
     "model": "illustration_extraction"
 }
 ```
