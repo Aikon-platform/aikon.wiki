@@ -6,7 +6,7 @@ You will here find the project documentation
 ## Project overview
 - [Data Model](https://github.com/Aikon-platform/aikon/wiki/Data-Model)
 - [Branch management and workflow](https://github.com/Aikon-platform/aikon/wiki/Branch-Workflow)
-- [How to add a new module]() [❌ not written yet]
+- [How to add a new module](https://github.com/Aikon-platform/aikon/wiki/Adding-a-new-module) [❌ not fully written yet]
 - [Task workflow](https://github.com/Aikon-platform/aikon/wiki/Task-workflow) / [API task workflow](https://github.com/Aikon-platform/aikon-api/wiki#task-workflow)
 
 
