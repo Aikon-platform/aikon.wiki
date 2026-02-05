@@ -224,6 +224,8 @@ Once built, few commands might be useful to complete setup of the application:
     
     # create django migrations
     docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py makemigrations
+    # simulate what would happen if you run django migrations
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py migrate --plan
     # run django migrations
     docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py migrate
    
