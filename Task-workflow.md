@@ -22,7 +22,7 @@ Users select documents (Witnesses, Series, Digitizations, Works) which are store
 class DocumentSet(AbstractSearchableModel):
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     title = models.CharField(max_length=50)
-    
+
     # Document references stored as ID arrays
     wit_ids = ArrayField(models.IntegerField(), default=list, blank=True, null=True)
     ser_ids = ArrayField(models.IntegerField(), default=list, blank=True, null=True)
@@ -44,6 +44,13 @@ The `DocumentSet` aggregates different document types and provides methods to re
 
 The `TreatmentForm` handles task selection and dynamically loads task-specific subforms.
 
+It handles:
+- **validation**: Ensures `document_set` and `task_type` are provided, validates subforms
+- **data transformation**: Converts subform data into api_parameters JSON (via `_populate_instance()`)
+- **dynamic fields**: Adds task-specific subform fields based on `task_type`
+- **prefilling**: Pre-populates fields from GET parameters
+- **saving**: the new Treatment object is saved to database.
+
 ```python
 # webapp/forms/treatment.py
 class TreatmentForm(forms.ModelForm):
@@ -54,7 +61,7 @@ class TreatmentForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self._user = kwargs.pop("user", None)
         # ...
-        
+
         # Dynamic subform loading based on installed modules
         self.subforms = {}
         form_mapping = {
@@ -91,7 +98,7 @@ When the form is saved, `api_parameters` from the active subform are stored on t
 def _populate_instance(self, instance):
     instance.requested_by = self._user
     task_type = self.cleaned_data.get("task_type")
-    
+
     if task_type in self.subforms:
         subform = self.subforms[task_type]
         if subform.is_valid():
@@ -157,11 +164,11 @@ def start_task(self, witnesses):
         self.id,
         self.api_parameters  # from subform: {"model": "illustration_extraction"}
     )
-    
+
     # 2. Send request to API
     url = f"{API_URL}/{self.task_type}/start"
     api_query = requests.post(url, json=parameters)
-    
+
     # 3. Store tracking info
     api_response = api_query.json()
     self.api_tracking_id = api_response["tracking_id"]
@@ -241,10 +248,10 @@ The generic `receive_notification` parses the request and routes to the Treatmen
 def receive_notification(request):
     data = json.loads(request.body.decode("utf-8"))
     # data contains: experiment_id, event, tracking_id, output/error
-    
+
     treatment = Treatment.objects.get(id=data["experiment_id"])
     treatment.receive_notification(event=data.get("event"), data=data)
-    
+
     return {"success": True, "message": "Update received"}, 200
 ```
 
@@ -258,13 +265,13 @@ def receive_notification(self, event, data):
     if event == "STARTED":
         self.status = "IN PROGRESS"
         self.save()
-        
+
     elif event == "PROGRESS":
         self.process_results(data, completed=False)
-        
+
     elif event == "SUCCESS":
         self.process_results(data, completed=True)
-        
+
     elif event == "ERROR":
         self.on_task_error({
             "notify": self.notify_email,
@@ -328,11 +335,11 @@ def process_results(data, completed=True):
     for doc_results in results_url:
         doc_id = doc_results.get("doc_id")
         result_url = doc_results.get("result_url")
-        
+
         # Download and process the result file
         response = requests.get(result_url, stream=True)
         json_content = response.json()
-        
+
         # Delegate heavy processing to Celery
         process_regions_file.delay(json_content, digit_id, model_name)
 ```
