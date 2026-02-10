@@ -24,6 +24,7 @@ You will here find the project documentation
 
 - **Backend**
     - [Email Setup](https://github.com/Aikon-platform/aikon/wiki/Email-Setup)
+    - [Backend task management](https://github.com/Aikon-platform/aikon/wiki/Task-workflow)
     - [API task management](https://github.com/Aikon-platform/aikon-api/wiki#task-workflow)
 
 ## Utils
