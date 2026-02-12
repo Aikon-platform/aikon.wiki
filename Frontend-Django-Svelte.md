@@ -64,6 +64,8 @@ The HTML template can access variables using `{{ context_variable_name }}`. We d
 
 In the HTML template, we import a `witness.js`. In `witness.js`, [instanciate your view](https://svelte.dev/docs/svelte/legacy-component-api) and export it.
 
+The `WitnessView.svelte` itself is a normal Svelte view.
+
 ```javascript
 // witness.js
 import WitnessView from "./WitnessView.svelte";
@@ -86,5 +88,5 @@ const WitnessApp = new WitnessView({
 export default WitnessApp;
 ```
 
-This is where the magic happens: 
-- the value of the `props` with which `WitnessView` is instanciated are all inherited from the parent `witness.html`, which itself inherited those values from the Django `context`.
+This is where the magic happens:  the value of the `props` with which `WitnessView` is instanciated are all inherited from the parent `witness.html`, which itself inherited those values from the Django `context` !
+
