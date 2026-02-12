@@ -9,6 +9,7 @@
 
 ## Web application
 - **Frontend**
+    - [Communication between Django and Svelte](github.com/Aikon-platform/aikon/wiki/Frontend-Django-Svelte)
     - [Svelte Regions view](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-0-Main)
     - [Svelte Similarity view](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-1-Similarity)
     - [Svelte Vectorization view](https://github.com/Aikon-platform/aikon/wiki/Frontend-Regions-3-Vectorization)
