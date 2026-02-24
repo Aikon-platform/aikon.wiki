@@ -215,7 +215,21 @@ curl -i localhost:$NGINX_PORT/test
 
 ### 🔧 Post-build
 
-Once built, few commands might be useful to complete setup of the application:
+#### Automated steps
+
+Before running the Django app, `manage.sh` finishes the setup by running some automated Django commands:
+
+1. `collectstatic` collects all static files in the web container
+2. `makemigrations` generates the necessary database migrations
+3. `migrate` runs those migrations
+4. `createuser` creates a default superuser based on your env variables:
+    - username is `POSTGRES_USER`
+    - password is `POSTGRES_PASSWORD`
+    - email adress is `EMAIL_HOST_USER`
+
+#### Manual steps
+
+Here is an index of all the useful commands to complete setup of the application:
 
 1. Manually execute command to collect static files and run migrations (normally done automatically in `Dockerfile` with `manage.sh`):
     ```bash
