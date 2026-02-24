@@ -222,7 +222,7 @@ Before running the Django app, `manage.sh` finishes the setup by running some au
 1. `collectstatic` collects all static files in the web container
 2. `makemigrations` generates the necessary database migrations
 3. `migrate` runs those migrations
-4. `createuser` creates a default superuser based on your env variables:
+4. `createsuperuser` creates a default superuser based on your env variables:
     - username is `POSTGRES_USER`
     - password is `POSTGRES_PASSWORD`
     - email adress is `EMAIL_HOST_USER`
