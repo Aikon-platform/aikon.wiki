@@ -111,3 +111,7 @@ Several nginx templates are generated. The two main are:
 I.E., that 
 - `server/server_name` is `localhost`
 - `server/location` uses the Docker container names, so that docker can properly redirect requests to containers.
+
+### 4. Done !!
+
+Connect to `http://localhost:$NGINX_PORT` (default nginx port is `8080`).
