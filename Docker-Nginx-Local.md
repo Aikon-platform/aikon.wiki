@@ -31,12 +31,13 @@ This will:
 - build all the docker containers
 - run the docker containers.
 
-### Changes for localhost
+### Changes for localhost usage
 
 In short, 
 - the host nginx server is useless
 - the django settings must be updated to work locally
 - all HOSTS in your .env files must have the names of containers, not URIs.
+- add optional SSH port forwarding
 - PROD_URL in your .env must be localhost.
 
 ---
@@ -112,6 +113,26 @@ I.E., that
 - `server/server_name` is `localhost`
 - `server/location` uses the Docker container names, so that docker can properly redirect requests to containers.
 
-### 4. Done !!
+### 4. (Optional) port forwarding
+
+If you are working on a remote server through SSH and need to access the server's `localhost` on your machine, you need to do **port forwarding**.
+
+There are 2 options:
+- through a plugin on your IDE, like [Open Remote SSH](https://open-vsx.org/extension/jeanp413/open-remote-ssh)
+- through SSH tunnelling.
+
+The SSH tunnelling syntax is:
+
+```bash
+ssh -L [LOCAL_IP:]LOCAL_PORT:DESTINATION:DESTINATION_PORT [USER@]SSH_SERVER
+```
+
+For example, the command below binds port `8080` of `my-super-server` to your machine's `localhost:8080` and connects to `my-super-server` as `admin`.
+
+```bash
+ssh -L 8080:my-super-server:8080 admin@my-super-server
+```
+
+### 5. Done !!
 
 Connect to `http://localhost:$NGINX_PORT` (default nginx port is `8080`).
