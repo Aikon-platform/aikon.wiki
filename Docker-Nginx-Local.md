@@ -6,6 +6,7 @@
 - differenciate [INTERNAL and EXTERNAL URLS](https://github.com/Aikon-platform/aikon/wiki/Docker-Nginx-Local#internalexternal-urls) and find which containers need an external and/or an internal URL
 - you can connect several Docker containers that are not in the same `docker-compose` (i.e., `front/` and `api/` containers) by adding them to the same network.
 - use only `nginx.conf` (the config of the NGINX docker container)
+- all queries must be done to the NGINX container. It proxies requests to other containers in the front's `docker-compose`.
 
 ---
 
