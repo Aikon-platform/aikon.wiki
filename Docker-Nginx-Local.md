@@ -3,8 +3,9 @@
 ## TLDR
 
 - `app/config/settings/docker_local.py` is used to define global variables
-- differenciate `INTERNAL` and `EXTERNAL` URLS and find which containers need an external and/or an internal URL
+- differenciate [INTERNAL and EXTERNAL URLS](https://github.com/Aikon-platform/aikon/wiki/Docker-Nginx-Local#internalexternal-urls) and find which containers need an external and/or an internal URL
 - you can connect several Docker containers that are not in the same `docker-compose` (i.e., `front/` and `api/` containers) by adding them to the same network.
+- use only `nginx.conf` (the config of the NGINX docker container)
 
 ---
 
@@ -86,6 +87,7 @@ Note that **your navigator is a client** (which is why things are complicated): 
             external: true
     ```
     4. Update your front's NGINX config and `settings/docker_local.py` if needed.
+    5. Maybe update the API's NGINX config as well.
 
 ## Internal/External URLs
 
