@@ -324,8 +324,10 @@ docker system df
 # Remove all unused containers, networks, images, and cache (everything EXCEPT volumes)
 docker system prune -a
 
-# Remove all unused volumes (which often take up significant space)
+# Remove all unused volumes (⚠️ can delete important data if volumes are no longer attached to a container)
 docker volume prune
+# Preview what will be deleted by volume pruning
+docker volume ls -f dangling=true
 
 # Remove all stopped containers
 docker container prune
@@ -345,6 +347,7 @@ docker image prune -a
 - Containers & images → safe to prune regularly  
 - Volumes → prune only if you are sure  
 - Networks → generally safe, check custom configurations
+- "Unused" in docker means "not referenced by any container (running or stopped)"
 
 
 prune
