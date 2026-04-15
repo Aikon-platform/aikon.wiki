@@ -45,9 +45,10 @@ Make note of user uid – you'll need to provide it in `docker/.env` (`USERID`) 
 
 To access the application, you need a domain name. This domain must be accessible through HTTPS.
 
-You can face two options:
-1. **Server directly exposed**: the nginx service on the host machine receives direct requests from the internet
-2. **Reverse proxy**: the nginx service on the host machine is itself behind another reverse proxy, SSL termination happens at the upstream proxy
+You can face three options:
+1. **Server directly exposed**: the nginx service on the host machine receives direct requests from the internet (use [`nginx_external.conf`](https://github.com/Aikon-platform/aikon/blob/main/front/docker/nginx_external.conf.template))
+2. **Reverse proxy**: the nginx service on the host machine is itself behind another reverse proxy, SSL termination happens at the upstream proxy (use [`nginx_reverse_proxy.conf`](https://github.com/Aikon-platform/aikon/blob/main/front/docker/nginx_reverse_proxy.conf.template))
+3. **Docker handles everything**: no nginx service on the host machine, the nginx container receives requests from the internet (use [`nginx_ssl.conf`](https://github.com/Aikon-platform/aikon/blob/main/front/docker/nginx_ssl.conf.template))
 
 Contact your system administrator to determine which option applies to your environment.
 
