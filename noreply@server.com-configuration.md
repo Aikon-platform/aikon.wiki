@@ -36,3 +36,9 @@ $ sudo nano /etc/postfix/main.cf
 inet_interfaces = all
 mynetworks = ..... # add the IP
 ```
+
+Allow firewall
+```
+sudo ufw allow from YOUR_IP to any port 25
+sudo ufw reload
+```
