@@ -14,6 +14,9 @@ Hi there :)
 QUIT
 ```
 
+or simply with `swaks --to your.address@example.com --from <noreply@server.com --server 127.0.0.1:25`
+
+
 In `front/app/config/.env`
 
 ```
