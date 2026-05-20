@@ -1,3 +1,19 @@
+Test that you can send email using local SMTP server.
+Run `telnet localhost 25` then copy paste *LINE BY LINE* after changing FROM (change `server.com` with your institution domain) and TO addresses
+
+```
+EHLO localhost
+MAIL FROM:<noreply@server.com>
+RCPT TO:<your.address@example.com>
+DATA
+From: noreply@server.com
+To: your.address@example.com
+Subject: This is a test
+Hi there :)
+.
+QUIT
+```
+
 In `front/app/config/.env`
 
 ```
