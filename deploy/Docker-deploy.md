@@ -235,19 +235,19 @@ Here is an index of all the useful commands to complete setup of the application
 1. Manually execute command to collect static files and run migrations (normally done automatically in `Dockerfile` with `manage.sh`):
     ```bash
     # collect django static files inside web container
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py collectstatic --noinput
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py collectstatic --noinput
     
     # create django migrations
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py makemigrations
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py makemigrations
     # simulate what would happen if you run django migrations
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py migrate --plan
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py migrate --plan
     # run django migrations
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py migrate
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py migrate
    
     # reindex images of specific witness / digitization / all witnesses
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization -w <witness_id>
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization -d <digitization_id>
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization -a
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py reconvert_digitization -w <witness_id>
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py reconvert_digitization -d <digitization_id>
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py reconvert_digitization -a
     ```
 2. Reindex the `json` property of searchable records for the database 
     ```bash
