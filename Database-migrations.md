@@ -29,3 +29,8 @@ VALUES ('webapp', '000X_migration', now());
 ```sql
 SELECT to_regclass('webapp_model_field');
 ```
+
+### List databse table
+```sql
+\dt
+```
