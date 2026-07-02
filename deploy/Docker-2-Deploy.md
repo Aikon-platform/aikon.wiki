@@ -140,7 +140,7 @@ Here is an index of all the useful commands to complete setup of the application
     /home/aikon/venv/bin/python /home/aikon/app/manage.py shell
     ```
 
-#### aiiinotate & mongo
+#### Aiiinotate & Mongo
 
 1. **Import data in an aiiinotate instance**:
     ```bash
@@ -154,7 +154,7 @@ Here is an index of all the useful commands to complete setup of the application
     docker exec -it docker-mongo-1 mongosh $MONGODB_DB -p $MONGODB_PORT
     ```
 
-#### Postges DB
+#### PostgeSQL DB
 
 1. **Access AIKON's PostgreSQL database** through `psql`:
     ```bash
