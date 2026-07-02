@@ -42,6 +42,8 @@ docker container prune
 docker image prune -a
 ```
 
+---
+
 ### Extra docs
 
 Home-brewed Docker docs and notes made when developping AIKON are available [here](https://github.com/paulhectork/halp/blob/main/docker.md).
@@ -168,6 +170,8 @@ docker pull nginx:latest
 bash docker.sh build
 ```
 
+---
+
 ### 🐘 Postgres version mismatch
 
 > ⚠️ **WARNING**: This section needs improvement and is not fully tested, proceed with caution and edit if you find issues.
@@ -216,6 +220,8 @@ If you encounter errors like:
     # If successful, rebuild search indices
     curl -i localhost:${NGINX_PORT}/search/json-generation
     ```
+
+---
 
 ### 💢 Redis
 
