@@ -1,46 +1,6 @@
 # 3️⃣ `docker` setup 📦
 
-## Tips & backup
-
-### Free up space
-
-Docker uses A LOT of disk space. Clean up things once in a while.
-
-```bash
-# List docker disk usage
-docker system df
-
-# Remove all unused containers, networks, images, and cache (everything EXCEPT volumes)
-docker system prune -a
-
-# Remove all unused volumes (⚠️ can delete important data if volumes are no longer attached to a container)
-docker volume prune
-# Preview what will be deleted by volume pruning
-docker volume ls -f dangling=true
-
-# Remove all stopped containers
-docker container prune
-
-# Remove all unused images
-docker image prune -a
-```
-
-|             | Definition |
-|-------------|------------|
-| `container` | Instance of an image (running or stopped). Safe to remove if stopped; removing a running one stops the service. |
-| `image`     | Template used to create containers. Safe to prune if unused; will need to be rebuilt or pulled again. |
-| `volume`    | Persistent data storage (e.g. databases). ⚠️ **Caution** ⚠️ deletion is permanent and causes data loss. |
-| `network`   | Communication layer between containers. Usually safe to prune, but may affect custom setups. |
-
-**TLDR;**
-- Containers & images → safe to prune regularly
-- Volumes → prune only if you are sure
-- Networks → generally safe, check custom configurations
-- "Unused" in docker means "not referenced by any container (running or stopped)"
-
----
-
-## `docker-compose.yml`: description of our Docker setup
+Our Docker setup is defined in `aikon/front/docker/docker-compose.yml`.
 
 Good to know:
 - all paths provided in `docker-compose.yml` are **relative to the directory where the file is located**, (`aikon/frot/docker/`).
@@ -48,7 +8,7 @@ Good to know:
 
 ---
 
-### 🛤️ Proxies: `x-proxy-setting`
+## 🛤️ Proxies: `x-proxy-setting`
 
 In many cases, this section will be useless, but **if your organization uses a proxy,
 this is very critical for your application to work**. Docker requests to internet will be proxied using the proxy server, but internal requests (localhost and requests between containers) will not be proxied.
@@ -64,7 +24,7 @@ For further troubleshooting, you can check the `Proxy nightmare` section in [Tro
 
 ---
 
-### 🌍 `web` container
+## 🌍 `web` container
 
 The `web` container contains the Django application and encapsulates several other processes (gunicorn and celery) managed by `supervisord`.
 
@@ -109,7 +69,7 @@ The `web` container contains the Django application and encapsulates several oth
 
 ---
 
-### 🐘 `db` container
+## 🐘 `db` container
 
 The `db` container contains the PostgreSQL database. It is configured to use a volume to persist data.
 It uses an official docker image so configuration is easy.
@@ -136,7 +96,7 @@ It uses an official docker image so configuration is easy.
 
 ---
 
-### 🍪 `redis` container
+## 🍪 `redis` container
 
 The `redis` container contains the Redis database, which is used as broker for Celery tasks. Data is persisted in `redisdata` volume.
 It uses an official docker image so configuration is easy. Note that Redis passwords are not supported.
@@ -163,7 +123,7 @@ It uses an official docker image so configuration is easy. Note that Redis passw
 
 ---
 
-### 🍈 `cantaloupe` container
+## 🍈 `cantaloupe` container
 
 The `cantaloupe` container contains the IIIF image server: it serves images to the web application.
 The image is built from the `cantaloupe` folder, which contains a Dockerfile and a `cantaloupe.properties` file.
@@ -203,7 +163,7 @@ It launched the Cantaloupe server with the `cantaloupe.properties` file as argum
 
 ---
 
-### 👀 `mirador` container
+## 👀 `mirador` container
 
 Mirador 4 is used to visualize IIIF manifests, view them, and view, create, modify and delete IIIF annotations. Those annotations are stored in an `aiiinotate` instance.
 
@@ -230,7 +190,7 @@ Mirador 4 is used to visualize IIIF manifests, view them, and view, create, modi
 
 ---
 
-### 🖼️ `aiiinotate` container
+## 🖼️ `aiiinotate` container
 
 aiiinotate is a IIIF annotation server used to store results of Region extractions as IIIF annotations. It relies on the `mongo` container.
 
@@ -263,7 +223,7 @@ aiiinotate is a IIIF annotation server used to store results of Region extractio
 ```
 ---
 
-### 🧠 `mongo` container
+## 🧠 `mongo` container
 
 MongoDB is `aiiinotate`'s database backend. It stores IIIF annotations.
 It uses an official docker image so configuration is easy.
@@ -287,7 +247,7 @@ It uses an official docker image so configuration is easy.
 
 ---
 
-#### ⛓️ `nginx` container
+## ⛓️ `nginx` container
 
 ```yml
   nginx:
@@ -318,7 +278,7 @@ It uses an official docker image so configuration is easy.
 
 ---
 
-#### 🏋️‍♀️ Volumes and networks
+## 🏋️‍♀️ Volumes and networks
 
 Volumes are used to persist data in between builds and to share data between containers.
 Networks are used to allow communication between containers: `aikon_network` is the bridge network that connects all containers together.

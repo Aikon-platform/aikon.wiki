@@ -1,30 +1,82 @@
-## 4️⃣ Troubleshooting 🐛
+## 4️⃣ Tips, Tricks & Troubleshooting 🐛
+
+---
+
+## Tips
+
+### Docker vocabulary
+
+| Term        | Definition |
+|-------------|------------|
+| `container` | Instance of an image (running or stopped). Safe to remove if stopped; removing a running one stops the service. |
+| `image`     | Template used to create containers. Safe to prune if unused; will need to be rebuilt or pulled again. |
+| `volume`    | Persistent data storage (e.g. databases). ⚠️ **Caution** ⚠️ deletion is permanent and causes data loss. |
+| `network`   | Communication layer between containers. Usually safe to prune, but may affect custom setups. |
+
+**TLDR;**
+- Containers & images → safe to prune regularly
+- Volumes → prune only if you are sure
+- Networks → generally safe, check custom configurations
+- "Unused" in docker means "not referenced by any container (running or stopped)"
+
+### Free up space
+
+Docker uses A LOT of disk space. Clean up things once in a while.
+
+```bash
+# List docker disk usage
+docker system df
+
+# Remove all unused containers, networks, images, and cache (everything EXCEPT volumes)
+docker system prune -a
+
+# Remove all unused volumes (⚠️ can delete important data if volumes are no longer attached to a container)
+docker volume prune
+# Preview what will be deleted by volume pruning
+docker volume ls -f dangling=true
+
+# Remove all stopped containers
+docker container prune
+
+# Remove all unused images
+docker image prune -a
+```
+
+### Extra docs
+
+Home-brewed Docker docs and notes made when developping AIKON are available [here](https://github.com/paulhectork/halp/blob/main/docker.md).
+
+---
+
+## Troubleshooting
 
 ### 🐴 Proxy nightmare
 
 If providing proxy URLs inside `docker/.env` (`HTTP_PROXY` / `HTTPS_PROXY`) wasn't enough to build the application, you may encounter issues such as:
-- System packages/pip dependencies not downloading when building containers
-- Docker images like `postgres:14` not pulling properly
-- Docker containers not starting properly
-- Network connectivity issues between containers
-- Unable to send email
+
+- **Docker images not pulling properly** (only for official images, i.e. `postgres:14`)
+- **System packages/pip dependencies not downloading** when building containers
+- **Docker containers not starting** properly
+- **Network connectivity issues between containers**
+- **Unable to send email**
 
 Try the following solutions:
 
 #### Use IP of the proxy server instead of the hostname
 
-1. If proxy URL is `http://proxy.example.com:3128`
-    ```bash
-    nslookup proxy.example.com
-    # Look for Non-authoritative answer > Address
-    ```
-2. Use the IP address instead of the hostname in `front/app/config/.env` file
-    ```bash
-    #HTTP_PROXY=http://proxy.example.com:3128
-    HTTP_PROXY=http://123.456.789.012:3128
-    #HTTPS_PROXY=http://proxy.example.com:3128
-    HTTPS_PROXY=http://123.456.789.012:3128
-    ```
+If proxy URL is `http://proxy.example.com:3128`:
+```bash
+nslookup proxy.example.com
+# Look for Non-authoritative answer > Address
+```
+
+**Use the IP address instead of the hostname** in `front/app/config/.env` file
+ ```bash
+#HTTP_PROXY=http://proxy.example.com:3128
+HTTP_PROXY=http://123.456.789.012:3128
+#HTTPS_PROXY=http://proxy.example.com:3128
+HTTPS_PROXY=http://123.456.789.012:3128
+```
 
 #### Configure Docker daemon to use proxy
 
@@ -55,7 +107,7 @@ Try the following solutions:
 
 #### Configure proxy in Dockerfiles
 
-In `docker/Dockerfile`, add these lines after the `FROM` statement:
+In `docker/Dockerfile`, **add these lines after the `FROM` statement**:
 ```dockerfile
 ENV http_proxy=http://123.456.789.012:3128
 ENV https_proxy=http://123.456.789.012:3128
@@ -71,44 +123,9 @@ RUN echo 'Acquire::http::Proxy "http://123.456.789.012:3128";' > /etc/apt/apt.co
     echo 'APT::Get::AllowUnauthenticated "true";' >> /etc/apt/apt.conf.d/99disable-compressors
 ```
 
-Inside `sas/Dockerfile`, add Maven proxy configuration:
-```dockerfile
-RUN mkdir -p /root/.m2 && \
-    echo '<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0" \
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" \
-       xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 http://maven.apache.org/xsd/settings-1.0.0.xsd"> \
-       <proxies> \
-           <proxy> \
-               <id>proxy</id> \
-               <active>true</active> \
-               <protocol>http</protocol> \
-               <host>123.456.789.012</host> \
-               <port>3128</port> \
-           </proxy> \
-       </proxies> \
-    </settings>' > /root/.m2/settings.xml
-```
-
-Note: additional configurations were added to `front/sas/src/main/java/uk/org/llgc/annotation/store/StoreConfig.java`
-to handle proxy automatically.
-
-#### Manual image pull
-
-```bash
-docker pull ubuntu:22.04
-docker pull postgres:14
-docker pull redis:6
-docker pull nginx:latest
-```
-
-After applying any of these solutions, rebuild your containers:
-```bash
-bash docker.sh build
-```
-
 #### Configure `extra_hosts`
 
-If some external service as an SMTP server is unreachable from the container, it is possible to map its address directly to its IP.
+**If some external service as an SMTP server is unreachable from the container**, it is possible to map its address directly to its IP.
 ```bash
 # get IP of Gmail SMTP servers
 nslookup smtp.gmail.com
@@ -119,7 +136,7 @@ nslookup smtp.gmail.com
 > ...
 ```
 
-Update `docker-compose.yml` to to include `extra_hosts`
+**Update `docker-compose.yml`** to to include `extra_hosts`
 ```yml
 services:
   web:
@@ -130,7 +147,26 @@ services:
       - "smtp.gmail.com:142.250.191.108"
 ```
 
-Restart the container with `bash docker.sh restart <container_name>`
+**Restart the container**:
+```bash
+bash docker.sh restart <container_name>
+```
+
+#### Manual image pull
+
+**If you can't pull images from your Docker compose**, as a last resort, pull them manually.
+
+```bash
+docker pull ubuntu:22.04
+docker pull postgres:14
+docker pull redis:6
+docker pull nginx:latest
+```
+
+**Rebuild your containers** after applying any of these solutions:
+```bash
+bash docker.sh build
+```
 
 ### 🐘 Postgres version mismatch
 
