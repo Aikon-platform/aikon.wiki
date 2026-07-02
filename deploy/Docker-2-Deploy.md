@@ -96,6 +96,8 @@ curl -i localhost:$NGINX_PORT/test
 
 Here is an index of all the useful commands to complete setup of the application:
 
+#### Django
+
 1. **Manually collect static files and run migrations** (normally done automatically in `Dockerfile` with `manage.sh`):
     ```bash
     # collect django static files inside web container
@@ -137,13 +139,26 @@ Here is an index of all the useful commands to complete setup of the application
     # open Django interactive shell
     /home/aikon/venv/bin/python /home/aikon/app/manage.py shell
     ```
-5. **Access AIKON's PostgreSQL database** through `psql`:
+
+#### aiiinotate & mongo
+
+1. **Import data in an aiiinotate instance**:
     ```bash
-    psql -h 0.0.0.0 -p $DB_PORT -U $POSTGRES_USER -d $POSTGRES_DB
+    # run on the server
+    cd aikon/front/docker
+    # import annotations or manifests from a folder containing only IIIF AnnotationLists or IIIF manifests
+    bash docker_aiiinotate_import.sh <"annotations"|"manifests"> <path/to/directory>
     ```
-6. **Access aiiinotate's Mongo database** through `mongosh`:
+2. **Access aiiinotate's Mongo database** through `mongosh`:
     ```bash
     docker exec -it docker-mongo-1 mongosh $MONGODB_DB -p $MONGODB_PORT
+    ```
+
+#### Postges DB
+
+1. **Access AIKON's PostgreSQL database** through `psql`:
+    ```bash
+    psql -h 0.0.0.0 -p $DB_PORT -U $POSTGRES_USER -d $POSTGRES_DB
     ```
 
 ---
