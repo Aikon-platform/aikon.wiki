@@ -4,7 +4,7 @@
 
 ## Table of contents
 
-1. [Machine setup](./Docker-1-Machine-setup.md)
+1. [Machine setup](./deploy/Docker-1-Machine-setup.md)
 2. [Deploy](#2%EF%B8%8F⃣-deploy-)
 3. [`docker` setup](#3%EF%B8%8F⃣-docker-setup-)
 4. [Troubleshooting](#4%EF%B8%8F⃣-troubleshooting-)
