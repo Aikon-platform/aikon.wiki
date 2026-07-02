@@ -96,33 +96,6 @@ It uses an official docker image so configuration is easy.
 
 ---
 
-## 🍪 `redis` container
-
-The `redis` container contains the Redis database, which is used as broker for Celery tasks. Data is persisted in `redisdata` volume.
-It uses an official docker image so configuration is easy. Note that Redis passwords are not supported.
-
-```yml
-  redis:
-    image: redis:6                                                         # official redis image
-    command: redis-server --port ${REDIS_PORT:-6379} --loglevel warning    # defining this command allows us to use a custom port
-    volumes:
-      - redisdata:/data                                                    # bind redisdata volume to /data inside the container
-    env_file:
-      - ../app/config/.env                                                 # get $REDIS_PORT and $REDIS_PASSWORD
-    networks:
-      - aikon_network                                                      # the container has access to the aikon_network
-    ports:
-      - "${REDIS_PORT:-6379}:${REDIS_PORT:-6379}"                          # <port_outside_of_container>:<port_inside_of_container> => $REDIS_PORT or 6379 if not defined
-    restart: unless-stopped                                                # the container will restart if the machine reboots
-    healthcheck:                                                           # command that is run to check whether the container runs correctly
-      test: [ "CMD", "redis-cli", "-p", "${REDIS_PORT:-6379}", "ping" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-```
-
----
-
 ## 🍈 `cantaloupe` container
 
 The `cantaloupe` container contains the IIIF image server: it serves images to the web application.
@@ -188,6 +161,15 @@ Mirador 4 is used to visualize IIIF manifests, view them, and view, create, modi
     restart: always
 ```
 
+The `Dockerfile-mirador` contains the following steps:
+
+1. **Pull a NodeJS image**
+2. **Setup environment** (read arguments, copy .env file ocally)
+3. **Pull system packages**
+4. **Setup your NPM project** (create it and install packages, mostly Mirador and Mirador-annotation-editor)
+5. **Chmod run script** so that is can be executed
+6. **Run**: this will serve an HTML file with JS that bundles together a Mirador instance with MAE connected to the Dockerized aiiinotate instance.
+
 ---
 
 ## 🖼️ `aiiinotate` container
@@ -221,6 +203,16 @@ aiiinotate is a IIIF annotation server used to store results of Region extractio
       <<: *proxy-settings
     restart: always
 ```
+
+The `Dockerfile-aiiinotate` runs the following steps:
+
+1. **Pull a NodeJS image**
+2. **Setup environment** (read arguments, copy .env file ocally)
+3. **Pull system packages**
+4. **Setup your NPM project** (create it and install aiiinotate in int)
+5. **Expose port**
+6. **Run**: create the daabase and start the aiiinotate instance
+
 ---
 
 ## 🧠 `mongo` container
@@ -240,6 +232,33 @@ It uses an official docker image so configuration is easy.
       <<: *proxy-settings
     healthcheck:              # make sure mongo is healthy
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+```
+
+---
+
+## 🍪 `redis` container
+
+The `redis` container contains the Redis database, which is used as broker for Celery tasks. Data is persisted in `redisdata` volume.
+It uses an official docker image so configuration is easy. Note that Redis passwords are not supported.
+
+```yml
+  redis:
+    image: redis:6                                                         # official redis image
+    command: redis-server --port ${REDIS_PORT:-6379} --loglevel warning    # defining this command allows us to use a custom port
+    volumes:
+      - redisdata:/data                                                    # bind redisdata volume to /data inside the container
+    env_file:
+      - ../app/config/.env                                                 # get $REDIS_PORT and $REDIS_PASSWORD
+    networks:
+      - aikon_network                                                      # the container has access to the aikon_network
+    ports:
+      - "${REDIS_PORT:-6379}:${REDIS_PORT:-6379}"                          # <port_outside_of_container>:<port_inside_of_container> => $REDIS_PORT or 6379 if not defined
+    restart: unless-stopped                                                # the container will restart if the machine reboots
+    healthcheck:                                                           # command that is run to check whether the container runs correctly
+      test: [ "CMD", "redis-cli", "-p", "${REDIS_PORT:-6379}", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 5
