@@ -7,7 +7,7 @@
 1. [Machine setup](https://github.com/Aikon-platform/aikon/wiki/Docker-1-Machine-setup)
 2. [Deploy](https://github.com/Aikon-platform/aikon/wiki/Docker-2-Deploy)
 3. [Docker setup](https://github.com/Aikon-platform/aikon/wiki/Docker-3-Docker-setup)
-4. [Troubleshooting](#4%EF%B8%8F⃣-troubleshooting-)
+4. [Troubleshooting](https://github.com/Aikon-platform/aikon/wiki/Docker-4-Troubleshooting)
 
 See also: [branch management and workflow](https://github.com/Aikon-platform/aikon/wiki/Branch-Workflow)
 
