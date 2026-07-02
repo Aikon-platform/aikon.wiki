@@ -1,4 +1,4 @@
-# 3️⃣ `docker` setup 📦
+# 3️⃣ `docker` and `docker-compose` structure 📦
 
 Our Docker setup is defined in `aikon/front/docker/docker-compose.yml`.
 
