@@ -7,7 +7,7 @@
 - [Deploying with Docker](https://github.com/Aikon-platform/aikon/wiki/Docker-deploy)
     - [Machine setup](https://github.com/Aikon-platform/aikon/wiki/Docker-1-Machine-setup)
     - [Deploy](https://github.com/Aikon-platform/aikon/wiki/Docker-2-Deploy)
-    - [Docker structure](https://github.com/Aikon-platform/aikon/wiki/Docker-3-Docker-setup)
+    - [Docker structure](https://github.com/Aikon-platform/aikon/wiki/Docker-3-Docker-structure)
     - [Tips, tricks, troubleshooting](https://github.com/Aikon-platform/aikon/wiki/Docker-4-Tips-Tricks-Troubleshooting)
 - [Deploying without Docker](https://github.com/Aikon-platform/aikon/wiki/Deploy-without-Docker)
 
