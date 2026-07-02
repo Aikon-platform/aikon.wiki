@@ -1,87 +1,17 @@
 # 🐳 Deploy AIKON using Docker
 
+---
+
 ## Table of contents
 
-> 1. [Machine setup](#1%EF%B8%8F⃣-machine-setup-)
-> 2. [Deploy](#2%EF%B8%8F⃣-deploy-)
-> 3. [`docker` setup](#3%EF%B8%8F⃣-docker-setup-)
-> 4. [Troubleshooting](#4%EF%B8%8F⃣-troubleshooting-)
+1. [Machine setup](./Docker-1-Machine-setup.md)
+2. [Deploy](#2%EF%B8%8F⃣-deploy-)
+3. [`docker` setup](#3%EF%B8%8F⃣-docker-setup-)
+4. [Troubleshooting](#4%EF%B8%8F⃣-troubleshooting-)
 
 See also: [branch management and workflow](https://github.com/Aikon-platform/aikon/wiki/Branch-Workflow)
 
-## 1️⃣ Machine setup 💻
-When deploying AIKON for the first time, you will need to set up the environment and build the application. 
-Unfold the following section to display the guide that will walk you through the necessary steps.
-
-<details>
-<summary><h4>👆Click to see pre-requisites</h4></summary>
-
-### 📑 System requirements
-Install is recommended on a machine with Ubuntu >= 20.04 LTS with root access.
-
-You have installed the following packages:
-- [Docker](https://docs.docker.com/engine/install/ubuntu/)
-- [Python == 3.10](https://tutorpython.com/install-python-3-10-on-ubuntu-22-04)
-- [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)
-- [Nginx](https://www.digitalocean.com/community/tutorials/how-to-install-nginx-on-ubuntu-22-04)
-
-### 👤 Configure user
-
-Add the user to the docker group to allow it to run docker commands without sudo:
-```bash
-sudo usermod -aG docker $USER # add user to docker group
-su - ${USER} # Reload session for the action to take effect
-id -u ${USER} # Get uid of user
-
-# Try to launch a docker command
-docker ps
-# If it fails (permission denied ...)
-sudo chmod 666 /var/run/docker.sock
-```
-
-Make note of user uid – you'll need to provide it in `docker/.env` (`USERID`) later.
-
-### 🔐 SSL certificate
-
-To access the application, you need a domain name. This domain must be accessible through HTTPS.
-
-You can face three options:
-1. **Server directly exposed**: the nginx service on the host machine receives direct requests from the internet (use [`nginx_external.conf`](https://github.com/Aikon-platform/aikon/blob/main/front/docker/nginx_external.conf.template))
-2. **Reverse proxy**: the nginx service on the host machine is itself behind another reverse proxy, SSL termination happens at the upstream proxy (use [`nginx_reverse_proxy.conf`](https://github.com/Aikon-platform/aikon/blob/main/front/docker/nginx_reverse_proxy.conf.template))
-3. **Docker handles everything**: no nginx service on the host machine, the nginx container receives requests from the internet (use [`nginx_ssl.conf`](https://github.com/Aikon-platform/aikon/blob/main/front/docker/nginx_ssl.conf.template))
-
-Contact your system administrator to determine which option applies to your environment.
-
-If you choose direct server exposure, you'll need [to obtain an SSL certificate for your domain](https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-20-04).
-After obtaining your certificate, save the SSL key and certificate files to appropriate locations:
-
-```bash
-sudo cp <your_ssl_certificate_key>.key /etc/ssl/private/
-sudo cp <your_ssl_certificate_fullchain>.pem /etc/ssl/certs/
-sudo chmod 600 /etc/ssl/private/<your_ssl_certificate_key>.key
-sudo chown root:root /etc/ssl/private/<your_ssl_certificate_key>.key
-```
-
-Make note of these file paths – you'll need to reference them in your environment variables later (`SSL_KEY` / `SSL_CERTIFICATE`)
-
-Using `nginx_external.conf` generated at first build, you will later finish configuring the web server on the host machine : 
-see [Serve section](#-serve) fur further instructions.
-
-### 🐱 Git initialization
-
-In order to clone the repository, you need to configure the SSH access to GitHub:
-
-- Generate key with `ssh-keygen -t ed25519`
-- Display public key `cat ~/.ssh/id_ed25519.pub` and copy its content
-- [Add SSH key](https://github.com/settings/ssh/new) to your GitHub account
-- Clone the repository `git clone git@github.com:Aikon-platform/aikon.git`
-
-### 🏹 External services
-
-**Geonames**: Create a [Geonames](https://www.geonames.org/login) account and activate it.
-
-**Email**: See [Email documentation](../Email-Setup.md) for detailed instructions.
-</details>
+---
 
 ## 2️⃣ Deploy 🚀
 
@@ -98,16 +28,15 @@ Before updating your application code, follow these steps to ensure a smooth upd
 > ```bash
 > # Preview incoming changes
 > gdiff
-> 
+>
 > # Backup code / data / files
 > bash backup.sh
-> 
+>
 > # Update code
 > git pull
 > ```
 
-To easily view changes between your local code and the remote repository before pulling, you can add the following 
-alias to your `~/.bashrc` file by running the command below:
+1. **Add the following alias to your `~/.bashrc`** to easily view changes between your local code and the remote repository before pulling:
 
 ```bash
 cat << 'EOF' >> ~/.bashrc && source ~/.bashrc
@@ -125,11 +54,11 @@ alias gdiff='git fetch && git diff $(git_branch) origin/$(git_branch) -- ":(excl
 EOF
 ```
 
-After adding this, you can run `gdiff` in your project directory to preview incoming changes.
+2. **run `gdiff`** *(defined above) in your project directory to preview incoming changes
 
 <h4>Create a backup branch</h4>
 
-If the changes look reasonable, create a backup branch of your current production code:
+Create a backup branch of your current production code:
 
 ```bash
 # Replace <your_prod_branch> with the name of your actual branch name
@@ -149,10 +78,6 @@ git switch $PROD_BRANCH
 ```
 
 This can be achieved using `bash backup/backup_code.sh` before pulling the latest changes:
-
-```bash
-git pull
-```
 
 <h4>Backup your data</h4>
 
@@ -203,7 +128,7 @@ The `init.sh` script will (if not already the case):
 6. Generate various `nginx` configuration files based on your environment variables
 </details>
 
-Once build, you can check that the containers (`docker-web-1`, `docker-nginx-1`, `docker-db-1`, `docker-sas-1`, `docker-cantaloupe-1`, `docker-redis-1`) 
+Once build, you can check that the containers (`docker-web-1`, `docker-nginx-1`, `docker-db-1`, `docker-sas-1`, `docker-cantaloupe-1`, `docker-redis-1`)
 are correctly created and launched with the following commands:
 
 ```bash
@@ -236,20 +161,20 @@ Here is an index of all the useful commands to complete setup of the application
     ```bash
     # collect django static files inside web container
     docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py collectstatic --noinput
-    
+
     # create django migrations
     docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py makemigrations
     # simulate what would happen if you run django migrations
     docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py migrate --plan
     # run django migrations
     docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py migrate
-   
+
     # reindex images of specific witness / digitization / all witnesses
     docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py reconvert_digitization -w <witness_id>
     docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py reconvert_digitization -d <digitization_id>
     docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py reconvert_digitization -a
     ```
-2. Reindex the `json` property of searchable records for the database 
+2. Reindex the `json` property of searchable records for the database
     ```bash
     # generate json indexation of witnesses
     curl -i localhost:$NGINX_PORT/search/json-generation
@@ -258,10 +183,10 @@ Here is an index of all the useful commands to complete setup of the application
     ```bash
     # clear cache (notably for similar pairs retrieval)
     docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clear_cache
-    
+
     # relaunch the process of digitization conversion (e.g. when a pdf wasn't correctly turn into jpg)
     docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization
-    
+
     # make sure regions pairs do not contain duplicates, incorrect image names or swapped regions ids
     docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clean_regionpairs
     ```
@@ -276,21 +201,21 @@ Here is an index of all the useful commands to complete setup of the application
 
 ### 📮 Serve
 
-Even though we have a nginx service inside among the containers, we need to configure the external nginx service 
+Even though we have a nginx service inside among the containers, we need to configure the external nginx service
 on the host machine to handle external requests.
 
 <details>
 <summary><h4>👆Click for instructions on nginx configuration</h4></summary>
 
-Several options are available to serve the application, including configuring Nginx directly on the host machine 
-to act as a reverse proxy, utilizing a separate dedicated Nginx container for proxying, or adapting the application's 
+Several options are available to serve the application, including configuring Nginx directly on the host machine
+to act as a reverse proxy, utilizing a separate dedicated Nginx container for proxying, or adapting the application's
 existing internal Nginx container to handle external traffic directly.
 
 This documentation will focus on the first option, i.e. using nginx installed on host machine.
-In order to serve the application to the World Wide Web 🌐, you will need an extra configuration file to handle 
+In order to serve the application to the World Wide Web 🌐, you will need an extra configuration file to handle
 SSL termination and proxying external HTTPS requests to the port used by the nginx container (`NGINX_PORT` in environment variables).
 
-The `init.sh` script should already have created the config file for you 🥳: `cat nginx_external.conf`. To enable it: 
+The `init.sh` script should already have created the config file for you 🥳: `cat nginx_external.conf`. To enable it:
 
 ```bash
 # copy configuration file to nginx sites-available
@@ -303,9 +228,9 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-The docker nginx (`docker/nginx.conf`) orchestrates the internal traffic between the containers, 
-while the host nginx (`docker/nginx_external.conf`) handles the external traffic. 
-Other configurations are generated by default: 
+The docker nginx (`docker/nginx.conf`) orchestrates the internal traffic between the containers,
+while the host nginx (`docker/nginx_external.conf`) handles the external traffic.
+Other configurations are generated by default:
 - `docker/nginx_reverse_proxy.conf`: if your host is itself behind a reverse proxy
 - `docker/nginx_ssl.conf`: to handle external traffic directly with docker nginx container
 </details>
@@ -344,9 +269,9 @@ docker image prune -a
 | `volume`    | Persistent data storage (e.g. databases). ⚠️ **Caution** ⚠️ deletion is permanent and causes data loss. |
 | `network`   | Communication layer between containers. Usually safe to prune, but may affect custom setups. |
 
-**TLDR;**  
-- Containers & images → safe to prune regularly  
-- Volumes → prune only if you are sure  
+**TLDR;**
+- Containers & images → safe to prune regularly
+- Volumes → prune only if you are sure
 - Networks → generally safe, check custom configurations
 - "Unused" in docker means "not referenced by any container (running or stopped)"
 
@@ -374,8 +299,8 @@ When several values are defined for a directive (e.g. `volumes`, `env_file`) and
 <details>
 <summary><h4>👆Click for details on <code>x-proxy-settings</code></h4></summary>
 
-In many cases, this section will be useless, but if your organization uses a proxy, 
-this is very critical for your application to work. 
+In many cases, this section will be useless, but if your organization uses a proxy,
+this is very critical for your application to work.
 Docker requests to internet will be proxied using the proxy server, but internal requests (localhost and requests between containers) will not be proxied.
 
 ```yml
@@ -405,7 +330,7 @@ The `web` container contains the Django application and encapsulates several oth
       args:                           # arguments passed to the Dockerfile (extracted from .env files in the env_file section)
         USERID: ${USERID}             # allow docker/Dockerfile to use `ARG USERID`
         PORT: ${DJANGO_PORT}          # allow docker/Dockerfile to use `ARG PORT`
-    volumes:                         
+    volumes:
       - ${DATA_FOLDER}:/data          # bind the $DATA_FOLDER (absolute path on the host machine) to /data inside the container
       - ../app:/home/aikon/app        # the content of app is copied in Dockerfile but with this line, it will be updated if content is altered in the container
     env_file:
@@ -650,13 +575,13 @@ Try the following solutions:
     #HTTPS_PROXY=http://proxy.example.com:3128
     HTTPS_PROXY=http://123.456.789.012:3128
     ```
-    
+
 #### Configure Docker daemon to use proxy
 
 1. Create/edit `/etc/systemd/system/docker.service.d/http-proxy.conf` and add the following sections:
    ```ini
    [Service]
-   Environment="HTTP_PROXY=http://proxy.example.com:3128" 
+   Environment="HTTP_PROXY=http://proxy.example.com:3128"
    Environment="HTTPS_PROXY=http://proxy.example.com:3128"
    Environment="NO_PROXY=localhost,127.0.0.1,172.16.0.0/16,172.17.0.0/16,192.168.0.0/16,10.0.0.0/8"
    ```
@@ -714,7 +639,7 @@ RUN mkdir -p /root/.m2 && \
     </settings>' > /root/.m2/settings.xml
 ```
 
-Note: additional configurations were added to `front/sas/src/main/java/uk/org/llgc/annotation/store/StoreConfig.java` 
+Note: additional configurations were added to `front/sas/src/main/java/uk/org/llgc/annotation/store/StoreConfig.java`
 to handle proxy automatically.
 
 #### Manual image pull
@@ -752,7 +677,7 @@ services:
     environment:
       ...
     extra_hosts:
-      - "smtp.gmail.com:142.250.191.108" 
+      - "smtp.gmail.com:142.250.191.108"
 ```
 
 Restart the container with `bash docker.sh restart <container_name>`
@@ -797,11 +722,11 @@ If you encounter errors like:
     ```bash
     docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" \
         "$DB_CONTAINER" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\dt"
-    
+
     docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py migrate
     docker logs docker-web-1
     docker logs docker-db-1
-   
+
     # If successful, rebuild search indices
     curl -i localhost:${NGINX_PORT}/search/json-generation
     ```
@@ -813,10 +738,10 @@ If you encounter errors like:
 - **Diagnostic**: an instance of Redis is already running on the host machine
 
 - **Test**: run the following command to see if it is the cas
-    - `redis-cli ping`. if it returns `PONG`, then Redis is still running and needs to be killed 
+    - `redis-cli ping`. if it returns `PONG`, then Redis is still running and needs to be killed
     - `sudo lsof -i -P -n | grep <redis_port>` to see if the port is still in use
 
-- **Fix**: 
+- **Fix**:
     ```bash
     sudo systemctl stop redis
     ```
