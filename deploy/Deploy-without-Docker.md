@@ -1,3 +1,7 @@
+# NOTE: THIS DOCUMENTATION IS OUTDATED.
+
+## USERS SHOULD USE DOCKER TO DEPLOY AIKON. [LOOK AT AIKON'S DOCKER DOCS](https://github.com/Aikon-platform/aikon/wiki/Docker-deploy).
+
 https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postgres-nginx-and-gunicorn-on-ubuntu
 
 
@@ -8,14 +12,14 @@ server {
     listen 80;
     listen [::]:80;
     server_name DOMAIN_NAME;
-    location /favicon.ico { 
-        access_log off; log_not_found off; 
+    location /favicon.ico {
+        access_log off; log_not_found off;
     }
     location /static/ {
         root APP_ROOT;
     }
-    location / { 
-        return 301 https://$host$request_uri; 
+    location / {
+        return 301 https://$host$request_uri;
     }
 }
 
@@ -23,18 +27,18 @@ server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
     server_name DOMAIN_NAME;
-    
+
     access_log /var/log/nginx/aikon.access.log; # reduce I/0 with buffer=10m flush=5m
     error_log  /var/log/nginx/aikon.error.log;
-    
-    location /favicon.ico { 
-        access_log off; log_not_found off; 
+
+    location /favicon.ico {
+        access_log off; log_not_found off;
     }
 
     location / {
         proxy_set_header        X-Real_IP           $remote_addr;
         proxy_set_header        X-Forwarded-For     $proxy_add_x_forwarded_for;
-        proxy_set_header        X-Forwarded-Proto   $scheme;    
+        proxy_set_header        X-Forwarded-Proto   $scheme;
         proxy_set_header        X-NginX-Proxy       true;
         proxy_set_header        Host                $http_host;
         proxy_set_header        Upgrade             $http_upgrade;
@@ -67,7 +71,7 @@ server {
 
     location /static/ {
         autoindex off;
-        alias APP_ROOT/front/app/staticfiles/; 
+        alias APP_ROOT/front/app/staticfiles/;
     }
 
     location /media/ {

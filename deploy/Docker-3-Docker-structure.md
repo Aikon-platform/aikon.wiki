@@ -17,7 +17,7 @@ this is very critical for your application to work**. Docker requests to interne
 x-proxy-settings: &proxy-settings
   HTTP_PROXY: ${HTTP_PROXY:-}
   HTTPS_PROXY: ${HTTPS_PROXY:-}
-  NO_PROXY: "localhost,127.0.0.1,sas,cantaloupe,web,nginx,redis,db,.aikon_network"
+  NO_PROXY: "localhost,127.0.0.1,aiiinotate,mirador,cantaloupe,web,mongo,nginx,redis,db,.aikon_network"
 ```
 
 For further troubleshooting, you can check the `Proxy nightmare` section in [Troubleshooting](https://github.com/Aikon-platform/aikon/wiki/Docker-4-Troubleshooting).

@@ -52,7 +52,6 @@ The `init.sh` script will (if not already the case):
 4. **Create the log files** with correct permissions
 5. **Create the persistent storage folders** with correct permissions: the directory will be mounted as volumes inside the containers
    - `$DATA_FOLDER/mediafiles` => corresponding to `/data/mediafiles` inside the `web` container
-   - `$DATA_FOLDER/sas` => corresponding to `/sas/data` inside the `sas` container
 6. **Generate various `nginx`** configuration files based on your environment variables
 </details>
 
