@@ -220,7 +220,7 @@ git pull
     EOF
     ```
 
-2. **Run `gdiff`** *(defined above) in your project directory to preview incoming changes
+2. **Run `gdiff`** (defined above) in your project directory to preview incoming changes
     ```bash
     gdiff  # review and make sure you're not pulling any dramatic mistake
     ```
