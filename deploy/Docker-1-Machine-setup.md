@@ -1,4 +1,4 @@
-# 1️⃣ Docker deploy: Machine setup 💻
+# 1️⃣ Docker: Machine setup 💻
 When deploying AIKON for the first time, you will need to set up the environment and build the application.
 Unfold the following section to display the guide that will walk you through the necessary steps.
 

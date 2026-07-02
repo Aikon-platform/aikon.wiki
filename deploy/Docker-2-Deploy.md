@@ -1,0 +1,237 @@
+# 2️⃣ Docker: Deploy 🚀
+
+---
+
+## 🎣 Update a running AIKON Docker instance
+
+Before updating your application code, follow these steps to ensure a smooth update process:
+
+**Note**: The code changes won't take effect until you rebuild your Docker containers
+
+### Check code difference
+
+#### TLDR;
+```bash
+# Preview incoming changes
+gdiff
+
+# Backup code / data / files
+bash backup.sh
+
+# Update code
+git pull
+```
+
+#### Full process
+
+1. **Add the following alias to your `~/.bashrc`** to easily view changes between your local code and the remote repository before pulling:
+    ```bash
+    cat << 'EOF' >> ~/.bashrc && source ~/.bashrc
+    function git_branch() {
+        if [ -d .git ] || git rev-parse --git-dir > /dev/null 2>&1; then
+            local branch_name=$(git branch 2>/dev/null | grep '^*' | colrm 1 2)
+
+            if [ -n "$branch_name" ]; then
+                echo "$branch_name"
+            fi
+        fi
+    }
+
+    alias gdiff='git fetch && git diff $(git_branch) origin/$(git_branch) -- ":(exclude)**/static/svelte/**"'
+    EOF
+    ```
+
+2. **Run `gdiff`** *(defined above) in your project directory to preview incoming changes
+    ```bash
+    gdiff  # review and make sure you're not pulling any dramatic mistake
+    ```
+
+3. **Create a backup branch**. Backup your your current production code using:
+    ```bash
+    # EITHER run
+    bash backup/backup_code.sh
+
+    # OR, do it manually:
+    # Replace <your_prod_branch> with the name of your actual branch name
+    PROD_BRANCH=<your_prod_branch_name>
+    # delete the legacy branch if it already exists
+    git branch -d "${PROD_BRANCH}_legacy"
+    # create a new branch with the current code
+    git switch -c "${PROD_BRANCH}_legacy"
+    # push the backup branch to the remote repository
+    git push -u origin "${PROD_BRANCH}_legacy"
+    # Switch back to main branch
+    git switch $PROD_BRANCH
+    ```
+
+4. **Backup your data** (documentation TBD)
+
+---
+
+## ⚒️ Build
+
+To update the application, you can run the following script.
+
+```bash
+cd aikon/front/docker
+bash docker.sh build
+```
+
+Other actions available through the `docker.sh` script:
+
+```bash
+bash docker.sh {start|stop|restart|update|build|log} ?[container_name]
+# if a container_name is provided, only this container will be started/stopped/restarted/...
+```
+
+### 🔨 Pre-build process
+
+Before each build, the `docker.sh` script will execute the `init.sh` script.
+
+<details>
+<summary><h4>👆Click for details on <code>init.sh</code> script</h4></summary>
+
+The `init.sh` script will (if not already the case):
+1. Help you define the environment variables of `front/app/config/.env` (default variable values should be fine)
+   - `PROD_URL`: domain name of your application (no `https://`)
+   - `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD`: [Email documentation](../Email-Setup.md)
+   - `GEONAMES_USER`: username for geonames created earlier
+   - `HTTP_PROXY` / `HTTPS_PROXY`: proxy settings (see [Proxies](#-proxies) for more details)
+2. Then generate `front/docker/.env`
+   - `USERID`: user id from [earlier](#-configure-user)
+   - `DATA_FOLDER`: folder on the host machine where the `web` container will store the media files – it will be created later on by the script
+   - `SSL_KEY` / `SSL_CERTIFICATE`: SSL key and certificate paths from [earlier](#-ssl-certificate)
+3. Generate the `cantaloupe.properties` file based on your environment variables
+4. Create the log files with correct permissions
+5. Create the persistent storage folders with correct permissions: the directory will be mounted as volumes inside the containers
+   - `$DATA_FOLDER/mediafiles` => corresponding to `/data/mediafiles` inside the `web` container
+   - `$DATA_FOLDER/sas` => corresponding to `/sas/data` inside the `sas` container
+6. Generate various `nginx` configuration files based on your environment variables
+</details>
+
+### Building
+
+Building the actual app is done through Docker and should run smoothy.
+
+### Automated post-build operations
+
+`manage.sh` and the webapp's `Dockerfile` finishes the setup by running some automated Django commands:
+
+1. `collectstatic` collects all static files in the web container
+2. `migrate` runs those migrations
+3. `createsuperuser` creates a default superuser based on your env variables:
+    - username is `POSTGRES_USER`
+    - password is `POSTGRES_PASSWORD`
+    - email adress is `EMAIL_HOST_USER`
+
+---
+
+## 🔧 Post-build
+
+Here, we describe what you can do post-build:
+
+### Access containers
+
+Once built, you can check that the containers (`docker-web-1`, `docker-nginx-1`, `docker-db-1`, `docker-aiiinotate-1`, `docker-mongo-1`, `docker-cantaloupe-1`, `docker-redis-1`) are correctly created and launched with the following commands:
+
+```bash
+# check logs of each container
+docker logs $CONTAINER_NAME
+
+# check that app is responded to HTTP requests
+curl -i localhost:$NGINX_PORT/test
+```
+
+### Useful commands
+
+Here is an index of all the useful commands to complete setup of the application:
+
+1. **Manually collect static files and run migrations** (normally done automatically in `Dockerfile` with `manage.sh`):
+    ```bash
+    # collect django static files inside web container
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py collectstatic --noinput
+
+    # create django migrations
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py makemigrations
+    # simulate what would happen if you run django migrations
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py migrate --plan
+    # run django migrations
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py migrate
+
+    # reindex images of specific witness / digitization / all witnesses
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py reconvert_digitization -w <witness_id>
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py reconvert_digitization -d <digitization_id>
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py reconvert_digitization -a
+    ```
+2. **Reindex the `json` property of searchable records** for the database
+    ```bash
+    # generate json indexation of witnesses
+    curl -i localhost:$NGINX_PORT/search/json-generation
+    ```
+3. **Execute custom Django commands** (defined in `front/app/webapp/management/commands/`):
+    ```bash
+    # clear cache (notably for similar pairs retrieval)
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clear_cache
+
+    # relaunch the process of digitization conversion (e.g. when a pdf wasn't correctly turn into jpg)
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization
+
+    # make sure regions pairs do not contain duplicates, incorrect image names or swapped regions ids
+    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clean_regionpairs
+    ```
+4. Access the Django interactive shell:
+    ```bash
+    # inside aikon/ directory
+    docker exec -it docker-web-1 bash
+
+    # open Django interactive shell
+    /home/aikon/venv/bin/python /home/aikon/app/manage.py shell
+    ```
+5. Access AIKON's PostgreSQL database through `psql`:
+    ```bash
+    psql -h 0.0.0.0 -p $DB_PORT -U $POSTGRES_USER -d $POSTGRES_DB
+    ```
+6. Access aiiinotate's Mongo database through `mongosh`:
+    ```bash
+    docker exec -it docker-mongo-1 mongosh $MONGODB_DB -p $MONGODB_PORT
+    ```
+
+---
+
+## 📮 Serve: nginx config
+
+
+In production AIKON's nginx config is twofold:
+- **server nginx**: an nginx config in the server `/etc/nginx/sites-enables` directs incoming requests to the Docker-compose.
+- **dockerized nginx**: an NGINX Docker container routes incoming requests between all Docker containers within the Docker-compse.
+
+Both are needed to run.
+
+### Dockerized nginx
+
+Its config is auto-generated from `nginx.conf.template`. The nginx container should run once the build step has completed.
+
+### Server nginx
+
+In order to serve the application to the World Wide Web, you will need a server-level nginx configuration file to:
+- proxy external HTTPS requests to the port used by the nginx container (`NGINX_PORT` in environment variables).
+- handle SSL termination
+
+The `init.sh` script should already have created the server nginx's config file for you 🥳: `cat nginx_external.conf`. To enable it:
+
+```bash
+# copy configuration file to nginx sites-available
+sudo cp nginx_external.conf /etc/nginx/sites-available/aikon
+# create symbolic link to sites-enabled
+sudo ln -s /etc/nginx/sites-available/aikon /etc/nginx/sites-enabled/
+# test nginx configuration is correct
+sudo nginx -t
+# restart nginx (run this command each time you modify the external nginx config file)
+sudo systemctl reload nginx
+```
+
+### Other nginx configuration options
+
+Other configurations are generated by default:
+- `docker/nginx_reverse_proxy.conf`: if your host is itself behind a reverse proxy
+- `docker/nginx_ssl.conf`: to handle external traffic directly with docker nginx container
