@@ -60,16 +60,13 @@ x-proxy-settings: &proxy-settings
   NO_PROXY: "localhost,127.0.0.1,sas,cantaloupe,web,nginx,redis,db,.aikon_network"
 ```
 
-For further troubleshooting, you can check the [Proxy nightmare](#-proxy-nightmare) section.
+For further troubleshooting, you can check the `Proxy nightmare` section in [Troubleshooting](https://github.com/Aikon-platform/aikon/wiki/Docker-4-Troubleshooting).
 
 ---
 
-#### 🌍 `web` container
+### 🌍 `web` container
 
 The `web` container contains the Django application and encapsulates several other processes (gunicorn and celery) managed by `supervisord`.
-
-<details>
-<summary><h4>👆Click for details on <code>web</code> container</h4></summary>
 
 ```yml
   web:
@@ -97,28 +94,25 @@ The `web` container contains the Django application and encapsulates several oth
     restart: unless-stopped           # the container will restart if the machine reboots
 ```
 
-**`Dockerfile`**: this file is the set of instructions to build the image of the `web` container.
+**`Dockerfile`**: this file is the set of instructions to build the image of the `web` container. It contains the following steps:
 
-It contains the following steps:
-
-1. **Base image**: the image is based on `ubuntu:22.04`
-2. **Variables**: the `USERID` and `PORT` variables are passed as build arguments to the Dockerfile
-3. **Install dependencies**: install necessary system and python packages
-4. **Copy/Create files**: create necessary directories and copy content of `app/` folder
-5. **Expose port**: expose the port on which the application will run
-6. **Run `manage.sh`**: collect static files, run migrations
-7. **Run `supervisord`**: run the application using `supervisord` (configured in `docker/supervisord.conf`)
-</details>
+1. **Compile Svelte code**
+2. **Base image**: the image is based on `ubuntu:22.04`
+3. **Set variables**: the `USERID` and `PORT` variables are passed as build arguments to the Dockerfile
+4. **Install dependencies**: install necessary system packages
+5. **Copy/Create files and set permissions**: create necessary directories and copy content of `app/` folder
+6. **Install Python deps**
+7. **Expose port**: expose the port on which the application will run
+8. **Run**: the `RUN` commands contains
+    - `manage.sh: the final configs that require other containers to run
+    - `supervisord`: run the application using `supervisord` (configured in `docker/supervisord.conf`)
 
 ---
 
-#### 🐘 `db` container
+### 🐘 `db` container
 
 The `db` container contains the PostgreSQL database. It is configured to use a volume to persist data.
-It uses an official docker image thus do not need complicated configuration.
-
-<details>
-<summary><h4>👆Click for details on <code>db</code> container</h4></summary>
+It uses an official docker image so configuration is easy.
 
 ```yml
   db:
@@ -139,17 +133,13 @@ It uses an official docker image thus do not need complicated configuration.
       timeout: 5s
       retries: 5
 ```
-</details>
 
 ---
 
-#### 🍪 `redis` container
+### 🍪 `redis` container
 
 The `redis` container contains the Redis database, which is used as broker for Celery tasks. Data is persisted in `redisdata` volume.
-It uses an official docker image thus do not need complicated configuration.
-
-<details>
-<summary><h4>👆Click for details on <code>redis</code> container</h4></summary>
+It uses an official docker image so configuration is easy. Note that Redis passwords are not supported.
 
 ```yml
   redis:
@@ -170,17 +160,13 @@ It uses an official docker image thus do not need complicated configuration.
       timeout: 5s
       retries: 5
 ```
-</details>
 
 ---
 
-#### 🍈 `cantaloupe` container
+### 🍈 `cantaloupe` container
 
 The `cantaloupe` container contains the IIIF image server: it serves images to the web application.
 The image is built from the `cantaloupe` folder, which contains a Dockerfile and a `cantaloupe.properties` file.
-
-<details>
-<summary><h4>👆Click for details on <code>cantaloupe</code> container</h4></summary>
 
 ```yml
   cantaloupe:
@@ -214,40 +200,94 @@ It contains the following steps:
 
 The command inside the `start.sh` script must be run with sudo or as root user.
 It launched the Cantaloupe server with the `cantaloupe.properties` file as argument.
-</details>
 
 ---
 
-#### ✍️ `sas` container
+### 👀 `mirador` container
 
-<details>
-<summary><h4>👆Click for details on <code>sas</code> container</h4></summary>
+Mirador 4 is used to visualize IIIF manifests, view them, and view, create, modify and delete IIIF annotations. Those annotations are stored in an `aiiinotate` instance.
 
 ```yml
-  sas:
+  mirador:
     build:
-      context: ..                            # The container is built in the front/ directory
-      dockerfile: sas/Dockerfile             # The Dockerfile is thus located in the front/sas/ directory
+      context: ..
+      dockerfile: annotations/Dockerfile-mirador  # we create a Mirador Dockerfile ourselvers. It bundles together Mirador 4 and the Mirador-Annotation-Editor plugin.
+      args:
+        PORT: ${MIRADOR_PORT}                     # port Mirador works on
+        ENV_PATH: ../app/config/.env              # our config file
     env_file:
-      - ./.env                               # Get $SAS_PORT
-    volumes:
-        - ../sas:/sas # data/ already exists inside sas/ folder
-        - ${DATA_FOLDER}/sas:/sas/data # to override it with custom, define it afterward
+      - ../app/config/.env
+    depends_on:
+      - aiiinotate                                # is dependent on aiiinotate to store annos
     ports:
-      - "${SAS_PORT:-8888}:${SAS_PORT:-8888}"
+      - "${MIRADOR_PORT}:${MIRADOR_PORT}"         # external and internal Docker ports are the same.
     networks:
       - aikon_network
     environment:
       <<: *proxy-settings
+    restart: always
 ```
-</details>
 
 ---
 
-#### 🪟 `nginx` container
+### 🖼️ `aiiinotate` container
 
-<details>
-<summary><h4>👆Click for details on <code>nginx</code> container</h4></summary>
+aiiinotate is a IIIF annotation server used to store results of Region extractions as IIIF annotations. It relies on the `mongo` container.
+
+```yml
+  aiiinotate:                                         # container name
+    build:
+      context: ..
+      dockerfile: annotations/Dockerfile-aiiinotate   # the dockerfile, stored in `aikon/frot/annotations`
+      args:                                           # build arguments
+        PORT: ${AIIINOTATE_PORT}                      # the port aiiinotate runs on
+        ENV_PATH: ../app/config/.env                  # path to our .env
+    env_file:
+      - ../app/config/.env                            # path to our .env
+    ports:
+      - "${AIIINOTATE_PORT}:${AIIINOTATE_PORT}"       # port aiiinotate will run on
+    extra_hosts:
+      # fixes aiiinotate-to-web DNS resolution failures: adds an /etc/hosts entry
+      # that maps "${PROD_URL}" to the host machine's Docker bridge IP (host-gateway),
+      # bypassing Docker's internal DNS entirely. Requests then reach NGINX directly
+      # without a DNS lookup.
+      - "${PROD_URL}:host-gateway"
+    depends_on:
+      mongo:                                          # mongo DB where annos. are stored
+        condition: service_healthy                    # healthcheck
+    networks:
+      - aikon_network
+    environment:
+      <<: *proxy-settings
+    restart: always
+```
+---
+
+### 🧠 `mongo` container
+
+MongoDB is `aiiinotate`'s database backend. It stores IIIF annotations.
+It uses an official docker image so configuration is easy.
+
+```yml
+  mongo:
+    image: mongo:8            # official mongo image
+    restart: always
+    networks:
+      - aikon_network
+    volumes:
+      - mongodata:/data/db    # shared volume for data persistency
+    environment:
+      <<: *proxy-settings
+    healthcheck:              # make sure mongo is healthy
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+```
+
+---
+
+#### ⛓️ `nginx` container
 
 ```yml
   nginx:
@@ -283,16 +323,19 @@ It launched the Cantaloupe server with the `cantaloupe.properties` file as argum
 Volumes are used to persist data in between builds and to share data between containers.
 Networks are used to allow communication between containers: `aikon_network` is the bridge network that connects all containers together.
 
-<details>
-<summary><h4>👆Click for details on <code>volumes</code> and <code>networks</code></h4></summary>
-
 ```yml
 volumes:
   pgdata:
   redisdata:
+  mongodata:
+  staticfiles:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ../app/staticfiles
 
 networks:
   aikon_network:
     driver: bridge
 ```
-</details>
