@@ -8,6 +8,7 @@
 2. [Post-build](#-post-build)
 3. [Nginx configuration](#-serve-nginx-config)
 4. [Update a running AIKON instance](#-update-a-running-aikon-docker-instance)
+
 ---
 
 ## ⚒️ Build
@@ -151,13 +152,13 @@ Both are needed to run.
 
 ### Dockerized nginx
 
-Its config is auto-generated from `nginx.conf.template`. The nginx container should run once the build step has completed.
+Its config is auto-generated from `nginx.conf.template`. **The nginx container should run once the build step has completed**.
 
 ### Server nginx
 
 In order to serve the application to the World Wide Web, you will need a server-level nginx configuration file to:
-- proxy external HTTPS requests to the port used by the nginx container (`NGINX_PORT` in environment variables).
-- handle SSL termination
+- **proxy external HTTPS requests** to the port used by the nginx container (`NGINX_PORT` in environment variables).
+- **handle SSL termination**
 
 The `init.sh` script should already have created the server nginx's config file for you 🥳: `cat nginx_external.conf`. To enable it:
 
