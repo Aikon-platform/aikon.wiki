@@ -14,7 +14,7 @@
 | `network`   | Communication layer between containers. Usually safe to prune, but may affect custom setups. |
 
 **TLDR;**
-- Containers & images → safe to prune regularly
+- `docker system prune -a` → safe to prune regularly (containers & images)
 - Volumes → prune only if you are sure
 - Networks → generally safe, check custom configurations
 - "Unused" in docker means "not referenced by any container (running or stopped)"
