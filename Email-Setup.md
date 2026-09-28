@@ -80,7 +80,7 @@ EMAIL_PORT=25            # or your working port
 EMAIL_HOST_USER=         # leave empty
 EMAIL_HOST_PASSWORD=     # leave empty
 DEFAULT_FROM_EMAIL=noreply@your-institution.domain
-SERVER_EMAIL=your.email@domain.com
+SERVER_EMAIL=noreply@your-institution.domain
 ```
 
 Inside 'docker/` folder, try configuration with
