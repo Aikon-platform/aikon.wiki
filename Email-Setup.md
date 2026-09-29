@@ -3,9 +3,9 @@ In the treatment request form, users can check a **Notify by email** box to rece
 
 ![Screenshot from 2025-04-28 11-23-38](https://github.com/user-attachments/assets/6ab4c7b8-d02f-4ed6-8d5d-c1ec10af9290)
 
-## SMTP Server Setup
+---
 
-### Gmail Configuration
+## SMTP Server Setup: Gmail Configuration
 
 To handle the mail transfer, we rely on the Gmail SMTP server to avoid the emails being classified as spam. **A Gmail address is required to proceed.**
 
@@ -41,16 +41,37 @@ Ask the webmaster to allow to in firewall
 **Proxy resolution:** configure `extra_host`
 See : [Mapping SMTP server to IP](https://github.com/Aikon-platform/aikon/wiki/Docker-deploy#configure-extra_hosts)
 
-### Institutional SMTP Server
+## SMTP Server Setup: Institutional SMTP Server
 
-> 🚧 under construction
+This section describes how to setup your own email server through Docker. 
+
+At a high level, we have:
+- a **Dockerized Django app** can send mail to the host machine (all localhost)
+- a **Postfix instance** on the host can deliver this mail to actual users (non localhost) 
+- an **institutionnal sender email** (having an institutional email allows to not have your messages end up in user's spam folder)
+
+What we want to achieve is:
+
+```
+django container
+    ↓
+connects to host.docker.internal:25 (port 25 on the host)
+    ↓
+host Machine's SMTP server (Postfix)
+    ↓
+SMTP relay routes email to remote addresses
+```
+
+### Test email-sending on the host
 
 Test if the SMTP port is accessible (common ports: `25`, `465`, `587`, `2525`):
 ```bash
 telnet localhost 25
 ```
 
-Once connected, send a test email by entering each line sequentially:
+Once connected **you know that your SMTP port is `25`**.
+
+**Send a test email** by entering one by one the following lines:
 
 ```
 EHLO localhost
@@ -58,59 +79,83 @@ MAIL FROM:<noreply@your-institution.domain>
 RCPT TO:<your.email@domain.com>
 DATA
 Subject: Test
-Test message
+Hi there :)
 .
 QUIT
 ```
 
-Replace `noreply@your-institution.domain` with your institution's sender address (e.g. `noreply@enpc.fr`) and `your.email@domain.com` with your actual email.
+**Replace**:
+- `noreply@your-institution.domain` with your institution's sender address (e.g. `noreply@enpc.fr`)
+- `your.email@domain.com` with the email address you want to receive the mail on.
 
-If the test email is received, add to `docker-compose.yml`:
+If the test email is received, then **you can send mail from your host machine**.
+
+### Docker/Django configuration
+
+You can send mail to remove addresses using SMTP. Now, you need to **reach the host machine's SMTP from a Dockerized Django app** (container name: `web`).
+
+1. **in the Docker compose, configure `web`'s `extra-hosts`**. We add to [`compose.prod.yml`](https://github.com/Aikon-platform/aikon/blob/main/docker/compose.prod.yml) the following block. This allows requests made inside the Docker container to reach the host machine (`host-gateway` is resolved to the host's IP address)
+
 ```yml
-web:
+x-prod-hosts: &prod-hosts
   extra_hosts:
-    - "smtp:host-gateway"
+    - "host.docker.internal:host-gateway"
+
+serivces:
+  web:
+    <<: *prod-hosts
 ```
 
-then configure `.env` with your SMTP settings:
+2. **configure the app's `.env` with your SMTP settings**. This will define how mails are sent from the Django app. Disabling TLS (`EMAIL_USE_TLS=False`) is fine: Django SMTP requests stay on localhost.
 
 ```bash
-EMAIL_HOST=smtp
-EMAIL_PORT=25            # or your working port
-EMAIL_HOST_USER=         # leave empty
-EMAIL_HOST_PASSWORD=     # leave empty
-DEFAULT_FROM_EMAIL=noreply@your-institution.domain
-SERVER_EMAIL=noreply@your-institution.domain
+EMAIL_USE_TLS=False              # disable TLS
+EMAIL_HOST=host.docker.internal  # send SMTP requests to the host's localhost
+EMAIL_PORT=25                    # our SMTP server runs on port 25. change if needed   
+EMAIL_HOST_USER=                 # leave empty
+EMAIL_HOST_PASSWORD=             # leave empty
+DEFAULT_FROM_EMAIL=noreply@your-institution.domain  # address from which your mails will be sent
 ```
 
-Inside 'docker/` folder, try configuration with
-```
-docker compose exec web /home/aikon/venv/bin/python /home/aikon/app/manage.py test_email --to your.email@domain.com
-```
+### Postfix-Docker communication
 
-#### Troubleshooting
-
-**Connection timeout:** Allow container traffic through firewall
+1. **Get your Docker network's subnet** (say `172.18.0.0/16`)
 
 ```bash
-# Get container subnet
-docker network inspect aikondemo_demo_network --format '{{(index .IPAM.Config 0).Subnet}}'
-
-# Allow traffic from container subnet (replace <SUBNET> with actual address)
-sudo ufw allow in from <SUBNET> to any port 25 proto tcp
+# change network name from `aikon_aikon` to whatever you actually use.
+docker network inspect aikon_aikon --format '{{(index .IPAM.Config 0).Subnet}}'
 ```
 
-**Connection still failing:** Configure Postfix `sudo vi /etc/postfix/main.cf`
-```conf
-inet_interfaces = all
-mynetworks = 127.0.0.0/8 [::ffff:127.0.0.0]/104 ... ... ... <SUBNET>
-```
+2. **Allow Docker subnet in Postfix**
 
-Inside the `docker/` folder, restart services and test email configuration
 ```bash
-sudo systemctl restart postfix
-bash docker.sh restart
-docker compose exec web /home/aikon/venv/bin/python /home/aikon/app/manage.py test_email --to your.email@domain.com
+# edit config
+sudo vim /etc/postfix/main.cf 
+
+...
+# edit the following lines in main.cf
+mynetworks = <...> 172.18.0.0/16  # add your IP address to `mynetworks`
+inet_interfaces = all  # allow `mynetworks` to communicate with remote 
+...
+
+# reload the config
+sudo postfix reload
+```
+
+3. **(Optional) Allow SMTP queries in your firewall**. In our case, the firewall is UFW.
+
+```bash
+# obviously, use your actual IP address
+sudo ufw allow from 172.18.0.0/16 to any port 25
+```
+
+### Test it !
+
+Once everything is set up, **test the configuration** (your Dockerized AIKON app must be running).
+
+```bash
+# obviously, replace your.email@domain.com  with your mail
+docker exec aikon-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py test_email --to your.email@domain.com
 ```
 
 ## Email variables
