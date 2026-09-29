@@ -41,6 +41,8 @@ Ask the webmaster to allow to in firewall
 **Proxy resolution:** configure `extra_host`
 See : [Mapping SMTP server to IP](https://github.com/Aikon-platform/aikon/wiki/Docker-deploy#configure-extra_hosts)
 
+---
+
 ## SMTP Server Setup: Institutional SMTP Server
 
 This section describes how to setup your own email server through Docker. 
@@ -106,7 +108,7 @@ serivces:
     <<: *prod-hosts
 ```
 
-2. **configure the app's `.env` with your SMTP settings**. This will define how mails are sent from the Django app. Disabling TLS (`EMAIL_USE_TLS=False`) is fine: Django SMTP requests stay on localhost.
+2. **configure the app's `.env` with your SMTP settings**. This will define how mails are sent from the Django app. Disabling TLS (`EMAIL_USE_TLS=False`) is fine and necessary: Django SMTP requests stay on localhost.
 
 ```bash
 EMAIL_USE_TLS=False              # disable TLS
@@ -158,7 +160,11 @@ Once everything is set up, **test the configuration** (your Dockerized AIKON app
 docker exec aikon-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py test_email --to your.email@domain.com
 ```
 
-## Email variables
+---
+
+## Django config for emails
+
+### Email variables
 
 In the [`.env` file](https://github.com/Aikon-platform/aikon/blob/d6f0607174e91affb73084accf6c522ba5c93dee/front/app/config/.env.template#L85), update the environment variables with your configuration.
 
@@ -174,6 +180,9 @@ EMAIL_HOST_USER=app_name@mail.com
 
 # App password for email address
 EMAIL_HOST_PASSWORD=yourapppassword
+
+# set to False if you use an institutional server
+EMAIL_USE_TLS=True
 ```
 
 - `EMAIL_HOST`: SMTP server used for sending email. For Gmail, use `smtp.gmail.com`
@@ -184,15 +193,24 @@ In the platform [settings](https://github.com/Aikon-platform/aikon/tree/main/fro
 
 - `EMAIL_BACKEND`: Handles the sending of an email. AIKON uses the default Django email back end ([official documentation](https://docs.djangoproject.com/en/5.1/topics/email/#topic-email-backends))
 
-#### `dev.py`
+### Context specific configs
+
+If you're building for `prod` or `dev`, different setups are used. See [`front/app/config/settings/`](https://github.com/Aikon-platform/aikon/tree/main/front/app/config/settings).
+
+#### [`dev.py`](https://github.com/Aikon-platform/aikon/tree/main/front/app/config/settings/dev.py)
+
+In dev mode, emails are just printed to the console.
+
 ```python
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 ```
 
-#### `prod.py`
-In production, default variables are defined in the [`prod.py` settings file](https://github.com/Aikon-platform/aikon/blob/main/front/app/config/settings/prod.py). 
 
-- `EMAIL_USE_TLS`: **True** to use TLS connection when back end dialogs with SMTP server.
+#### [`prod.py`](https://github.com/Aikon-platform/aikon/tree/main/front/app/config/settings/prod.py)
+
+In production, we actually send mail to remote addresses. 
+
+- `EMAIL_USE_TLS`: as said above, should be `False` if using an institutional server, `True` otherwise.
 - `EMAIL_PORT`: Port 587 is attributed to the email server, but another port can be set by adding a `EMAIL_PORT` variable in the `.env` file.
 
 ```python
@@ -205,6 +223,7 @@ EMAIL_HOST_PASSWORD = ENV("EMAIL_HOST_PASSWORD", default="")
 ```
 
 ### Email Address
+
 The `EMAIL_HOST_USER` defined in the `.env` is used:
 - As contact email for the superadmin
 - To receive logging alerts from Django in production
@@ -225,7 +244,10 @@ ADMIN_EMAIL = CONTACT_MAIL
 ADMINS = [(f"{APP_NAME} admin", ADMIN_EMAIL)]
 ```
 
+---
+
 ## Implementation: [`treatment.py`](https://github.com/Aikon-platform/aikon/blob/main/front/app/webapp/models/treatment.py)
+
 The email notification functionalities are linked to the [`Treatment` model](https://github.com/Aikon-platform/aikon/blob/d6f0607174e91affb73084accf6c522ba5c93dee/front/app/webapp/models/treatment.py#L47). For each treatment instance, the user can request an email notification through a boolean field.
 
 ```python
@@ -310,4 +332,5 @@ send_mail(
     fail_silently=False,
 )
 ```
+
 ⚠️ If no email address is attached to the user account, an error is logged.
