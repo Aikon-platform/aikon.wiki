@@ -14,7 +14,7 @@ To handle the mail transfer, we rely on the Gmail SMTP server to avoid the email
 
 The generated password is used in the platform `.env` file.
 
-```python
+```bash
 # SMTP server domain
 EMAIL_HOST=smtp.gmail.com
 
