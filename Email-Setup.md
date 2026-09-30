@@ -96,7 +96,7 @@ If the test email is received, then **you can send mail from your host machine**
 
 You can send mail to remove addresses using SMTP. Now, you need to **reach the host machine's SMTP from a Dockerized Django app** (container name: `web`).
 
-1. **in the Docker compose, configure `web`'s `extra-hosts`**. We add to [`compose.prod.yml`](https://github.com/Aikon-platform/aikon/blob/main/docker/compose.prod.yml) the following block. This allows requests made inside the Docker container to reach the host machine (`host-gateway` is resolved to the host's IP address)
+1. **In the Docker compose, configure `web`'s `extra-hosts`**. We add to [`compose.prod.yml`](https://github.com/Aikon-platform/aikon/blob/main/docker/compose.prod.yml) the following block. This allows requests made inside the Docker container to reach the host machine (`host-gateway` is resolved to the host's IP address)
 
 ```yml
 x-prod-hosts: &prod-hosts
@@ -108,11 +108,11 @@ serivces:
     <<: *prod-hosts
 ```
 
-2. **configure the app's `.env` with your SMTP settings**. This will define how mails are sent from the Django app. Disabling TLS (`EMAIL_USE_TLS=False`) is fine and necessary: Django SMTP requests stay on localhost.
+2. **Configure the app's `.env` with your SMTP settings**. This will define how mails are sent from the Django app. Disabling TLS (`EMAIL_USE_TLS=False`) is fine and necessary: Django SMTP requests stay on localhost.
 
 ```bash
 EMAIL_USE_TLS=False              # disable TLS
-EMAIL_HOST=host.docker.internal  # send SMTP requests to the host's localhost
+EMAIL_HOST=host.docker.internal  # send SMTP requests from the Django app to the host's localhost
 EMAIL_PORT=25                    # our SMTP server runs on port 25. change if needed   
 EMAIL_HOST_USER=                 # leave empty
 EMAIL_HOST_PASSWORD=             # leave empty
@@ -121,7 +121,7 @@ DEFAULT_FROM_EMAIL=noreply@your-institution.domain  # address from which your ma
 
 ### Postfix-Docker communication
 
-1. **Get your Docker network's subnet** (say `172.18.0.0/16`)
+1. **Get your Docker network's subnet** (in the examples below, `172.18.0.0/16`)
 
 ```bash
 # change network name from `aikon_aikon` to whatever you actually use.
@@ -153,7 +153,8 @@ sudo ufw allow from 172.18.0.0/16 to any port 25
 
 ### Test it !
 
-Once everything is set up, **test the configuration** (your Dockerized AIKON app must be running).
+Once everything is set up, **test the configuration** using the [`test_email`](https://github.com/Aikon-platform/aikon/blob/main/front/app/webapp/management/commands/test_email.py) 
+command (your Dockerized AIKON app must be running).
 
 ```bash
 # obviously, replace your.email@domain.com  with your mail
