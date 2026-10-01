@@ -12,7 +12,6 @@ You will here find the project documentation
 
 ## Deployment
 - [Deploying with Docker](https://github.com/Aikon-platform/aikon/wiki/Docker-deploy)
-- [Deploying without Docker](https://github.com/Aikon-platform/aikon/wiki/Deploy-without-Docker)
 
 ## Web application
 - **Frontend**:

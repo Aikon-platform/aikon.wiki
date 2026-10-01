@@ -45,7 +45,7 @@ See : [Mapping SMTP server to IP](https://github.com/Aikon-platform/aikon/wiki/D
 
 ## SMTP Server Setup: Institutional SMTP Server
 
-This section describes how to setup your own email server through Docker. 
+This section describes how to setup your own email server (or your institution's) through Docker. 
 
 At a high level, we have:
 - a **Dockerized Django app** can send mail to the host machine (all localhost)
@@ -114,8 +114,8 @@ serivces:
 EMAIL_USE_TLS=False              # disable TLS
 EMAIL_HOST=host.docker.internal  # send SMTP requests from the Django app to the host's localhost
 EMAIL_PORT=25                    # our SMTP server runs on port 25. change if needed   
-EMAIL_HOST_USER=                 # leave empty
-EMAIL_HOST_PASSWORD=             # leave empty
+EMAIL_HOST_USER=                 # username to login to the SMTP server. might need to leave empty, depending on your SMTP's server setup
+EMAIL_HOST_PASSWORD=             # password to login to the SMTP server.  might need to leave empty, depending on your SMTP's server setup
 DEFAULT_FROM_EMAIL=noreply@your-institution.domain  # address from which your mails will be sent
 ```
 
@@ -176,10 +176,10 @@ EMAIL_PORT="587"
 # SMTP server domain
 EMAIL_HOST=smtp.gmail.com
 
-# Email address to send alert emails
+# username to login to the SMTP server
 EMAIL_HOST_USER=app_name@mail.com
 
-# App password for email address
+# password to login to the SMTP server
 EMAIL_HOST_PASSWORD=yourapppassword
 
 # set to False if you use an institutional server
@@ -190,9 +190,7 @@ EMAIL_USE_TLS=True
 - `EMAIL_HOST_USER`: Username for the SMTP server. For Gmail, use the Gmail address used to generate the app password
 - `EMAIL_HOST_PASSWORD`: Password for the SMTP server. For Gmail, use the app password generated in the next step
 
-In the platform [settings](https://github.com/Aikon-platform/aikon/tree/main/front/app/config/settings), the Django email back end is defined by the `EMAIL_BACKEND` variable.
-
-- `EMAIL_BACKEND`: Handles the sending of an email. AIKON uses the default Django email back end ([official documentation](https://docs.djangoproject.com/en/5.1/topics/email/#topic-email-backends))
+In the platform [settings](https://github.com/Aikon-platform/aikon/tree/main/front/app/config/settings), the Django email back end is defined by the `EMAIL_BACKEND` variable: it handles the sending of an email. AIKON uses the default Django email back end ([official documentation](https://docs.djangoproject.com/en/5.1/topics/email/#topic-email-backends))
 
 ### Context specific configs
 
