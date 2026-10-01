@@ -18,27 +18,6 @@ The **three important scripts** are:
 - [`run.py`](https://github.com/Aikon-platform/aikon/blob/main/run.py): control running docker instances
 - [`generate_env.py`](https://github.com/Aikon-platform/aikon/blob/main/scripts/install.py): create `.env` files and compile configs from templates (called by `install.py`)
 
-Docker is located in the [`docker/`](https://github.com/Aikon-platform/aikon/tree/main/docker) folder:
-
-```
-docker/
-├── compose.dev.yml        # dev config
-├── compose.local.yml      # fully dockerized localhost config
-├── compose.prod.yml       # prod-specific config
-├── compose.yml            # base docker config
-├── scripts                # utils
-└── web                    # django webapp docker stuff 
-    ├── Dockerfile         # webapp dockerfile 
-    ├── manage.sh          # dockerized webapp pre-startup script
-    ├── nginx*             # several different nginx templates
-    └── supervisord.conf   # supervisord process mgmt, used to run the app
-```
-
-There are 2 extra Dockerfiles:
-- [`front/annotations/Dockerfile-aiiinotate`](https://github.com/Aikon-platform/aikon/blob/main/front/annotations/Dockerfile-aiiinotate): 
-    a dockerized instance of [aiiinotate](github.com/Aikon-platform/aiiinotate/tree/main), a IIIF annotation server
-- [`front/annotations/Dockerfile-mirador`](https://github.com/Aikon-platform/aikon/blob/main/front/annotations/Dockerfile-mirador): a dockerized instance of Mirador, a web IIIF viewer
-
 ---
 
 ## ⚒️ Build

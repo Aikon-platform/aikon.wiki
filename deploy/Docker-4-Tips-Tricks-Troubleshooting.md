@@ -138,7 +138,7 @@ nslookup smtp.gmail.com
 > ...
 ```
 
-**Update `docker-compose.yml`** to to include `extra_hosts`
+**Update `compose.yml`** to to include `extra_hosts`
 ```yml
 services:
   web:
@@ -151,8 +151,10 @@ services:
 
 **Restart the container**:
 ```bash
-bash docker.sh restart <container_name>
+python install.py build
 ```
+
+See also [email setup](github.com/Aikon-platform/aikon/wiki/Email-Setup).
 
 #### Manual image pull
 
@@ -186,8 +188,7 @@ If you encounter errors like:
 
 1. Stop all services
     ```bash
-    cd aikon/front/docker
-    bash docker.sh stop
+    python run.py down
     ```
 2. Backup your existing database data and copy backup file path:
     ```bash
@@ -201,7 +202,7 @@ If you encounter errors like:
 4. Restore data from dump
     ```bash
     DB_CONTAINER=$(docker compose ps -q db)
-    source "../app/config/.env"
+    source "../front/app/config/.env"
 
     docker exec -i -e PGPASSWORD="$POSTGRES_PASSWORD" "$DB_CONTAINER" \
         psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
@@ -213,7 +214,7 @@ If you encounter errors like:
     docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" \
         "$DB_CONTAINER" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\dt"
 
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py migrate
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py migrate
     docker logs docker-web-1
     docker logs docker-db-1
 

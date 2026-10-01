@@ -3,24 +3,67 @@
 Our Docker setup is defined in `aikon/front/docker/docker-compose.yml`.
 
 Good to know:
-- all paths provided in `docker-compose.yml` are **relative to the directory where the file is located**, (`aikon/frot/docker/`).
+- all paths provided in `compose.yml` are **relative to the directory where the file is located**, (`aikon/front/docker/`).
 - **when several values are defined for a directive** (e.g. `volumes`, `env_file`) and some enter in conflict, the last one defined will be used.
 
 ---
 
-## 🛤️ Proxies: `x-proxy-setting`
+## Docker structure
+
+### Basic structure
+
+**See the `docker/` folder's tree [here](](./Docker-2-Deploy.md))**.
+
+We have:
+- `compose.yml`, a base Docker setup used in all configs
+- `compose.(local|dev|prod).yml`, specific configs for different builds.
+
+### How Docker knows which build to make 
+
+In `install.py`(see [previous step](./Docker-2-Deploy.md)), **the `--mode` argument** is used to set specific env variables for the proper builds. 
+
+`COMPOSE_FILE` points to the compose files to use. In production, we have:
+
+```bash
+COMPOSE_FILE=compose.yml:compose.prod.yml
+```
+
+`COMPOSE_PROFILES` is used to select different profiles, allowing to optionnally build some containers. In our case, we have 1 profile: `front`, in which case the Django will be dockerized instead of running on the host. So, in production:
+
+```bash
+COMPOSE_PROFILES=front
+```
+
+---
+
+## 🛤️ Proxies: `x-proxy`
 
 In many cases, this section will be useless, but **if your organization uses a proxy,
 this is very critical for your application to work**. Docker requests to internet will be proxied using the proxy server, but internal requests (localhost and requests between containers) will not be proxied.
 
 ```yml
-x-proxy-settings: &proxy-settings
+x-proxy: &proxy
   HTTP_PROXY: ${HTTP_PROXY:-}
   HTTPS_PROXY: ${HTTPS_PROXY:-}
-  NO_PROXY: "localhost,127.0.0.1,aiiinotate,mirador,cantaloupe,web,mongo,nginx,redis,db,.aikon_network"
+  NO_PROXY: localhost,127.0.0.1,web,nginx,db,redis,mongo,cantaloupe,aiiinotate,mirador
 ```
 
 For further troubleshooting, you can check the `Proxy nightmare` section in [Troubleshooting](https://github.com/Aikon-platform/aikon/wiki/Docker-4-Troubleshooting).
+
+---
+
+## Production host binding: `x-prod-hosts`
+
+In [`compose.prod.yml`](https://github.com/Aikon-platform/aikon/blob/main/docker/compose.prod.yml), we add bindings to `host-gateway`. `host-gateway` corresponds to the IP of the host machine Docker runs on.  This allows **HTTP queries from a Docker container on the host machine**.
+
+```yml
+x-prod-hosts: &prod-hosts
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+    # Fixes container-to-app failures: maps ${PROD_URL} to the host gateway
+    # so requests reach the host nginx directly, bypassing public DNS.
+    - "${PROD_URL}:host-gateway"
+``
 
 ---
 
@@ -30,31 +73,34 @@ The `web` container contains the Django application and encapsulates several oth
 
 ```yml
   web:
+    profiles: [front]                           # `web` will only be built if `CONMPOSE_PROFILES=front`
     build:
-      context: ..                     # we build the image from the parent directory of the current one.
-      dockerfile: docker/Dockerfile   # we use the Dockerfile located in the `docker` directory (relative to the context)
-      args:                           # arguments passed to the Dockerfile (extracted from .env files in the env_file section)
-        USERID: ${USERID}             # allow docker/Dockerfile to use `ARG USERID`
-        PORT: ${DJANGO_PORT}          # allow docker/Dockerfile to use `ARG PORT`
+      context: ../front
+      dockerfile: ../docker/web/Dockerfile
+      additional_contexts:
+        conf: ./web
+      args:
+        USERID: ${USERID}
+    env_file: ../front/app/config/.env           # load environment variables from the django .env file
     volumes:
-      - ${DATA_FOLDER}:/data          # bind the $DATA_FOLDER (absolute path on the host machine) to /data inside the container
-      - ../app:/home/aikon/app        # the content of app is copied in Dockerfile but with this line, it will be updated if content is altered in the container
-    env_file:
-      - ../app/config/.env            # load environment variables from the django .env file
-      - ./.env                        # load environment variables from the docker/.env file (⚠️ if any variable is defined in both files, the one defined in the second file will be used)
-    environment:
-      <<: *proxy-settings             # use the proxy settings defined above
-    ports:
-      - "${DJANGO_PORT}:8000"         # bind the port defined in the .env file to port 8000 inside the container
-    depends_on:                       # the web container will be started only after the db and redis containers are started
-      - db
-      - redis
-    networks:
-      - aikon_network                 # the container has access to the aikon_network
-    restart: unless-stopped           # the container will restart if the machine reboots
+      - ${DATA_FOLDER}:/data                     # bind the $DATA_FOLDER (absolute path on the host machine) to /data inside the container
+      - staticfiles:/home/aikon/app/staticfiles  # same with staticfiles
+    depends_on:                                  # dependencies on other services
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      aiiinotate:
+        condition: service_started
+      mirador:
+        condition: service_started
+    networks: [aikon]                           # this service is connected to the other services through a docker network
+    environment:                                # use the proxy settings defined above
+      <<: *proxy
+    restart: unless-stopped
 ```
 
-**`Dockerfile`**: this file is the set of instructions to build the image of the `web` container. It contains the following steps:
+[**`Dockerfile`**](https://github.com/Aikon-platform/aikon/tree/main/docker/web/Dockerfile): this file is the set of instructions to build the image of the `web` container. It contains the following steps:
 
 1. **Compile Svelte code**
 2. **Base image**: the image is based on `ubuntu:22.04`
@@ -76,19 +122,12 @@ It uses an official docker image so configuration is easy.
 
 ```yml
   db:
-    image: postgres:14                           # official postgres image (when upgrading, look at #Postgres-version section for instructions)
-    command: postgres -p ${DB_PORT:-5432}        # defining this command allows us to use a custom port
-    volumes:
+    image: postgres:14                           # official postgres image (when upgrading, look at volumes:
       - pgdata:/var/lib/postgresql/data          # bind pgdata volume to /var/lib/postgresql/data inside the container
-    env_file:
-      - ../app/config/.env                       # to get $POSTGRES_DB, POSTGRES_USER, $POSTGRES_PASSWORD, $DB_PORT
-    networks:
-      - aikon_network                            # the container has access to the aikon_network
-    ports:
-      - "${DB_PORT:-5432}:${DB_PORT:-5432}"      # <port_outside_of_container>:<port_inside_of_container> => $DB_PORT or 5432 if not defined
-    restart: unless-stopped                      # the container will restart if the machine reboots
+    env_file: .env                               # to get $POSTGRES_DB, POSTGRES_USER, $POSTGRES_PASSWORD, $DB_PORT
+    networks: [aikon_network]                    # the container has access to the network
     healthcheck:                                 # command that is run to check whether the container runs correctly
-      test: [ "CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER} -p $${DB_PORT:-5432}" ]
+      test: [ "CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -104,22 +143,21 @@ The image is built from the `cantaloupe` folder, which contains a Dockerfile and
 ```yml
   cantaloupe:
     build:
-      context: ..                                              # The container is built in the front/ directory
+      context: ../front                                        # The container is built in the front/ directory
       dockerfile: cantaloupe/Dockerfile                        # The Dockerfile is thus located in the front/cantaloupe/ directory
-    env_file:
-      - ./.env                                                 # Get $CANTALOUPE_PORT
+    env_file: ../front/cantaloupe/.env                         # Get $CANTALOUPE_PORT
     ports:
       - "${CANTALOUPE_PORT:-8182}:${CANTALOUPE_PORT:-8182}"    # <port_outside_of_container>:<port_inside_of_container> => $CANTALOUPE_PORT or 8182 if not defined
     volumes:
       - ${DATA_FOLDER}:/data                                   # bind the $DATA_FOLDER (path on the host machine) to /data inside the container
-    networks:
-      - aikon_network                                          # the container has access to the aikon_network
+    networks: [aikon]                                          # the container has access to the aikon_network
     environment:
-      <<: *proxy-settings                                      # use the proxy settings defined above
+      <<: *proxy                                               # use the proxy settings defined above
     user: root                                                 # run the container as root user
+    restart: unless-stopped
 ```
 
-Cantaloupe is configured using the `cantaloupe.properties` file, which is generated by the `init.sh` script.
+Cantaloupe is configured using the `cantaloupe.properties` file, which is generated by the `generate_env.py` script.
 The `cantaloupe.properties` tells Cantaloupe 🍈 to use `/data/mediafiles/img` as the root directory for images.
 By setting `volumes` to `${DATA_FOLDER}:/data`, Cantaloupe will directly access the images stored in `${DATA_FOLDER}/mediafiles/img` folder on the host machine.
 
@@ -143,25 +181,23 @@ Mirador 4 is used to visualize IIIF manifests, view them, and view, create, modi
 ```yml
   mirador:
     build:
-      context: ..
+      context: ../front
       dockerfile: annotations/Dockerfile-mirador  # we create a Mirador Dockerfile ourselvers. It bundles together Mirador 4 and the Mirador-Annotation-Editor plugin.
       args:
         PORT: ${MIRADOR_PORT}                     # port Mirador works on
         ENV_PATH: ../app/config/.env              # our config file
-    env_file:
-      - ../app/config/.env
+    env_file: .env
     depends_on:
       - aiiinotate                                # is dependent on aiiinotate to store annos
     ports:
       - "${MIRADOR_PORT}:${MIRADOR_PORT}"         # external and internal Docker ports are the same.
-    networks:
-      - aikon_network
+    networks: [aikon]
     environment:
-      <<: *proxy-settings
-    restart: always
+      <<: *proxy
+    restart: unless-stopped
 ```
 
-The `Dockerfile-mirador` contains the following steps:
+The [`Dockerfile-mirador`](https://github.com/Aikon-platform/aikon/blob/main/front/annotations/Dockerfile-mirador) contains the following steps:
 
 1. **Pull a NodeJS image**
 2. **Setup environment** (read arguments, copy .env file ocally)
@@ -177,34 +213,26 @@ The `Dockerfile-mirador` contains the following steps:
 aiiinotate is a IIIF annotation server used to store results of Region extractions as IIIF annotations. It relies on the `mongo` container.
 
 ```yml
-  aiiinotate:                                         # container name
+  aiiinotate:
     build:
-      context: ..
-      dockerfile: annotations/Dockerfile-aiiinotate   # the dockerfile, stored in `aikon/frot/annotations`
-      args:                                           # build arguments
-        PORT: ${AIIINOTATE_PORT}                      # the port aiiinotate runs on
-        ENV_PATH: ../app/config/.env                  # path to our .env
-    env_file:
-      - ../app/config/.env                            # path to our .env
-    ports:
-      - "${AIIINOTATE_PORT}:${AIIINOTATE_PORT}"       # port aiiinotate will run on
-    extra_hosts:
-      # fixes aiiinotate-to-web DNS resolution failures: adds an /etc/hosts entry
-      # that maps "${PROD_URL}" to the host machine's Docker bridge IP (host-gateway),
-      # bypassing Docker's internal DNS entirely. Requests then reach NGINX directly
-      # without a DNS lookup.
-      - "${PROD_URL}:host-gateway"
+      context: ../front
+      dockerfile: annotations/Dockerfile-aiiinotate
+      args:
+        PORT: ${AIIINOTATE_PORT}
+        ENV_PATH: app/config/.env
+    # runtime env wins over the .env baked at build time (dotenvx does not
+    # override variables already present in the environment)
+    env_file: .env
     depends_on:
-      mongo:                                          # mongo DB where annos. are stored
-        condition: service_healthy                    # healthcheck
-    networks:
-      - aikon_network
+      mongo:
+        condition: service_healthy
+    networks: [aikon]
     environment:
-      <<: *proxy-settings
-    restart: always
-```
+      <<: *proxy
+    restart: unless-stopped
+  ```
 
-The `Dockerfile-aiiinotate` runs the following steps:
+The [`Dockerfile-aiiinotate`](https://github.com/Aikon-platform/aikon/blob/main/front/annotations/Dockerfile-aiiinotate) runs the following steps:
 
 1. **Pull a NodeJS image**
 2. **Setup environment** (read arguments, copy .env file ocally)
@@ -221,16 +249,16 @@ MongoDB is `aiiinotate`'s database backend. It stores IIIF annotations.
 It uses an official docker image so configuration is easy.
 
 ```yml
+
   mongo:
-    image: mongo:8            # official mongo image
-    restart: always
-    networks:
-      - aikon_network
+    image: mongo:8
     volumes:
-      - mongodata:/data/db    # shared volume for data persistency
+      - mongodata:/data/db
+    networks: [aikon]
     environment:
-      <<: *proxy-settings
-    healthcheck:              # make sure mongo is healthy
+      <<: *proxy
+    restart: unless-stopped
+    healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 10s
       timeout: 5s
@@ -246,19 +274,15 @@ It uses an official docker image so configuration is easy. Note that Redis passw
 
 ```yml
   redis:
-    image: redis:6                                                         # official redis image
-    command: redis-server --port ${REDIS_PORT:-6379} --loglevel warning    # defining this command allows us to use a custom port
+
+    image: redis:6
+    command: redis-server --loglevel warning
     volumes:
-      - redisdata:/data                                                    # bind redisdata volume to /data inside the container
-    env_file:
-      - ../app/config/.env                                                 # get $REDIS_PORT and $REDIS_PASSWORD
-    networks:
-      - aikon_network                                                      # the container has access to the aikon_network
-    ports:
-      - "${REDIS_PORT:-6379}:${REDIS_PORT:-6379}"                          # <port_outside_of_container>:<port_inside_of_container> => $REDIS_PORT or 6379 if not defined
-    restart: unless-stopped                                                # the container will restart if the machine reboots
-    healthcheck:                                                           # command that is run to check whether the container runs correctly
-      test: [ "CMD", "redis-cli", "-p", "${REDIS_PORT:-6379}", "ping" ]
+      - redisdata:/data
+    networks: [aikon]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -270,37 +294,34 @@ It uses an official docker image so configuration is easy. Note that Redis passw
 
 ```yml
   nginx:
+    profiles: [front]
     image: nginx:latest
-    env_file:
-      - ./.env
-      - ../app/config/.env
+    env_file: .env
     ports:
-      - "${NGINX_PORT:-8080}:${NGINX_PORT:-8080}"
-    environment:
-      <<: *proxy-settings
-      PROD_URL: ${PROD_URL:-localhost}
-      NGINX_PORT: ${NGINX_PORT:-8080}
+      - "${NGINX_PORT}:80"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ../app/staticfiles:/home/aikon/app/staticfiles:ro
+      - ./web/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - staticfiles:/staticfiles:ro
       - ${DATA_FOLDER}:/data:ro
-      - /etc/ssl:/etc/ssl:ro
     depends_on:
       - web
       - cantaloupe
-      - sas
-    networks:
-      - aikon_network
+      - mirador
+      - aiiinotate
+    networks: [aikon]
+    environment:
+      <<: *proxy
     restart: unless-stopped
 ```
 </details>
+
 
 ---
 
 ## 🏋️‍♀️ Volumes and networks
 
 Volumes are used to persist data in between builds and to share data between containers.
-Networks are used to allow communication between containers: `aikon_network` is the bridge network that connects all containers together.
+Networks are used to allow communication between containers: `aikon` is the bridge network that connects all containers together.
 
 ```yml
 volumes:
@@ -308,13 +329,8 @@ volumes:
   redisdata:
   mongodata:
   staticfiles:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ../app/staticfiles
 
 networks:
-  aikon_network:
+  aikon:
     driver: bridge
 ```
