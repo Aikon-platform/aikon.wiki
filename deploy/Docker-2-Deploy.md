@@ -11,6 +11,36 @@
 
 ---
 
+## Project structure
+
+The **three important scripts** are:
+- [`install.py`](https://github.com/Aikon-platform/aikon/blob/main/install.py): configure, build and run Docker containers
+- [`run.py`](https://github.com/Aikon-platform/aikon/blob/main/run.py): control running docker instances
+- [`generate_env.py`](https://github.com/Aikon-platform/aikon/blob/main/scripts/install.py): create `.env` files and compile configs from templates (called by `install.py`)
+
+Docker is located in the [`docker/`](https://github.com/Aikon-platform/aikon/tree/main/docker) folder:
+
+```
+docker/
+├── compose.dev.yml        # dev config
+├── compose.local.yml      # fully dockerized localhost config
+├── compose.prod.yml       # prod-specific config
+├── compose.yml            # base docker config
+├── scripts                # utils
+└── web                    # django webapp docker stuff 
+    ├── Dockerfile         # webapp dockerfile 
+    ├── manage.sh          # dockerized webapp pre-startup script
+    ├── nginx*             # several different nginx templates
+    └── supervisord.conf   # supervisord process mgmt, used to run the app
+```
+
+There are 2 extra Dockerfiles:
+- [`front/annotations/Dockerfile-aiiinotate`](https://github.com/Aikon-platform/aikon/blob/main/front/annotations/Dockerfile-aiiinotate): 
+    a dockerized instance of [aiiinotate](github.com/Aikon-platform/aiiinotate/tree/main), a IIIF annotation server
+- [`front/annotations/Dockerfile-mirador`](https://github.com/Aikon-platform/aikon/blob/main/front/annotations/Dockerfile-mirador): a dockerized instance of Mirador, a web IIIF viewer
+
+---
+
 ## ⚒️ Build
 
 ### Base script
@@ -18,41 +48,45 @@
 To run the application in production, you can run the following script.
 
 ```bash
-cd aikon/front/docker
-bash docker.sh build
+cd aikon/
+python install.py --mode prod
 ```
 
-Other actions available through the `docker.sh` script:
+Once installation is done, you can rebuild the app for production using:
 
 ```bash
-bash docker.sh {start|stop|restart|update|build|log} ?[container_name]
-# if a container_name is provided, only this container will be started/stopped/restarted/...
+python run.py build
+```
+
+Other actions available through the `run.py` script:
+
+```bash
+python run.py {up|build|down|logs|doctor}
 ```
 
 ---
 
 ### 🔨 Pre-build process
 
-Before each build, the `docker.sh` script will execute the `init.sh` script.
-
 <details>
-<summary><h4>👆Click for details on <code>init.sh</code> script</h4></summary>
+<summary><h4>👆Click for details on <code>install.py</code> script</h4></summary>
 
-The `init.sh` script will (if not already the case):
-1. **Define the environment variables** of `front/app/config/.env` based on your input (default variable values should be fine)
-   - `PROD_URL`: domain name of your application (no `https://`)
-   - `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD`: [Email documentation](../Email-Setup.md)
-   - `GEONAMES_USER`: username for geonames created earlier
-   - `HTTP_PROXY` / `HTTPS_PROXY`: proxy settings (see [Proxies](#-proxies) for more details)
-2. **Generate `front/docker/.env`**
-   - `USERID`: user id from [earlier](#-configure-user)
-   - `DATA_FOLDER`: folder on the host machine where the `web` container will store the media files – it will be created later on by the script
-   - `SSL_KEY` / `SSL_CERTIFICATE`: SSL key and certificate paths from [earlier](#-ssl-certificate)
-3. **Generate the `cantaloupe.properties` file** based on your environment variables
-4. **Create the log files** with correct permissions
-5. **Create the persistent storage folders** with correct permissions: the directory will be mounted as volumes inside the containers
-   - `$DATA_FOLDER/mediafiles` => corresponding to `/data/mediafiles` inside the `web` container
-6. **Generate various `nginx`** configuration files based on your environment variables
+The `install.py` script will execute the following steps with `--mode prod`:
+- **Run `generate_env.py`** to create your production environment 
+    1. **Define the environment variables**. A `.env` at the root of the `aikon/` folder is created.
+        - **important variables** for production are:
+           - `PROD_URL`: domain name of your application (no `https://`)
+           - `PROD_API_URL`: AIKON-api endpoint
+           - `EMAIL_HOST` / `EMAIL_PORT` / `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD`: [Email documentation](../Email-Setup.md)
+           - `GEONAMES_USER`: username for geonames created earlier
+           - `HTTP_PROXY` / `HTTPS_PROXY`: proxy settings (see [Proxies](#-proxies) for more details)
+    2. **Generate extra `.envs`**. From the master `.env`, other `.env` files are generated:
+            - `./front/docker/.env`: environment for the Docker compose
+            - `./front/app/config/.env`: environment for the Django webapp 
+            - `./front/cantaloupe/.env`: environment for the cantaloupe image server
+            - `./api/.env`: optional, `.env` of AIKON-api.
+    3. **Generate various `nginx`** configuration files based on your environment variables
+- **Build and start the Dockers**
 </details>
 
 ---
@@ -63,7 +97,8 @@ Building the actual app is done through Docker and should run smoothy.
 
 ### Automated post-build operations
 
-`manage.sh` and the webapp's `Dockerfile` finishes the setup by running some automated Django commands:
+The webapp's [`Dockerfile`](https://github.com/Aikon-platform/aikon/blob/main/docker/web/manage.sh) calls [`manage.sh`](https://github.com/Aikon-platform/aikon/blob/main/docker/web/manage.sh) 
+which finishes the setup by running some automated Django commands:
 
 1. `collectstatic` collects all static files in the web container
 2. `migrate` runs those migrations
@@ -80,9 +115,12 @@ Here, we describe what you can do post-build:
 
 ### Access containers
 
-Once built, you can check that the containers (`docker-web-1`, `docker-nginx-1`, `docker-db-1`, `docker-aiiinotate-1`, `docker-mongo-1`, `docker-cantaloupe-1`, `docker-redis-1`) are correctly created and launched with the following commands:
+Once built, you can check that the containers (`aikon-web-1`, `aikon-nginx-1`, `aikon-db-1`, `aikon-aiiinotate-1`, `aikon-mongo-1`, `aikon-cantaloupe-1`, `aikon-redis-1`) are correctly created and launched with the following commands:
 
 ```bash
+# see which containers are running
+docker ps
+
 # check logs of each container
 docker logs $CONTAINER_NAME
 
@@ -123,13 +161,13 @@ Here is an index of all the useful commands to complete setup of the application
 3. **Execute custom Django commands** (defined in `front/app/webapp/management/commands/`):
     ```bash
     # clear cache (notably for similar pairs retrieval)
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clear_cache
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py clear_cache
 
     # relaunch the process of digitization conversion (e.g. when a pdf wasn't correctly turn into jpg)
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py reconvert_digitization
 
     # make sure regions pairs do not contain duplicates, incorrect image names or swapped regions ids
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clean_regionpairs
+    docker exec docker-web-1 /home/aikon/.venv/bin/python /home/aikon/app/manage.py clean_regionpairs
     ```
 4. **Access the Django interactive shell**:
     ```bash
@@ -166,7 +204,7 @@ Here is an index of all the useful commands to complete setup of the application
 ## 📮 Serve: nginx config
 
 
-In production AIKON's nginx config is twofold:
+In production AIKON's **nginx config is twofold**:
 - **server nginx**: an nginx config in the server `/etc/nginx/sites-enables` directs incoming requests to the Docker-compose.
 - **dockerized nginx**: an NGINX Docker container routes incoming requests between all Docker containers within the Docker-compse.
 
@@ -186,9 +224,10 @@ In order to serve the application to the World Wide Web, you will need a server-
 - **proxy external HTTPS requests** to the port used by the nginx container (`NGINX_PORT` in environment variables).
 - **handle SSL termination**
 
-The `init.sh` script should already have created the server nginx's config file for you 🥳: `cat nginx_external.conf`. To enable it:
+The `generate_env.py` script should already have created the server nginx's config file for you 🥳: `cat nginx_external.conf`. To enable it:
 
 ```bash
+cd aikon/docker/web/
 # copy configuration file to nginx sites-available
 sudo cp nginx_external.conf /etc/nginx/sites-available/aikon
 # create symbolic link to sites-enabled
@@ -204,8 +243,8 @@ sudo systemctl reload nginx
 ### Other nginx configuration options
 
 Other configurations are generated by default:
-- `docker/nginx_reverse_proxy.conf`: if your host is itself behind a reverse proxy
-- `docker/nginx_ssl.conf`: to handle external traffic directly with docker nginx container
+- `docker/web/nginx_reverse_proxy.conf`: if your host is itself behind a reverse proxy
+- `docker/web/nginx_ssl.conf`: to handle external traffic directly with docker nginx container
 
 ---
 
@@ -225,7 +264,7 @@ Before updating your application code, follow these steps to ensure a smooth upd
 gdiff
 
 # Backup code / data / files
-bash backup.sh
+bash docker/scripts/backup/backup.sh
 
 # Update code
 git pull
@@ -258,7 +297,7 @@ git pull
 3. **Create a backup branch**. Backup your your current production code using:
     ```bash
     # EITHER run
-    bash backup/backup_code.sh
+    bash docker/scripts/backup/backup_code.sh
 
     # OR, do it manually:
     # Replace <your_prod_branch> with the name of your actual branch name
