@@ -28,6 +28,6 @@ You will here find the project documentation
     - [API task management](https://github.com/Aikon-platform/aikon-api/wiki#task-workflow)
 
 ## Utils
-- [Install with windows](https://github.com/Aikon-platform/aikon/wiki/Windows-install)
 - [Remote development](https://github.com/Aikon-platform/aikon/wiki/Remote-development)
-
+- [Aiiinotate commands](https://github.com/Aikon-platform/aikon/wiki/aiiinotate-handy-commands)
+- [Manual deletion of results files](https://github.com/Aikon-platform/aikon/wiki/Manual-deletion-of-stored-similarity-scores)
