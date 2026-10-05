@@ -29,4 +29,5 @@
 - [Install with windows](https://github.com/Aikon-platform/aikon/wiki/Windows-install)
 - [Remote development](https://github.com/Aikon-platform/aikon/wiki/Remote-development)
 - [Aiiinotate commands](https://github.com/Aikon-platform/aikon/wiki/aiiinotate-handy-commands)
+- [Manual deletion of results files](https://github.com/Aikon-platform/aikon/wiki/Manual-deletion-of-stored-similarity-scores)
 
