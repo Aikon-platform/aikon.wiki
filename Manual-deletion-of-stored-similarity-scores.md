@@ -16,7 +16,7 @@ DATASETS=$(grep -lE "\"uid\": ?\"($WID|wit${WID}_[^\"]*)\"" $DATA_FOLDER/shared/
 
 find $DATA_FOLDER/similarity -type f \( -name "*-$WID-*.json" -o -name "*-$WID.json" -o -name "*wit${WID}_*" \) -delete
 for d in $DATASETS; do
-  find $API/similarity -type f -name "$d-scores.json" -delete
+  find $DATA_FOLDER/similarity -type f -name "$d-scores.json" -delete
   rm -rf "$DATA_FOLDER/shared/datasets/$d"
 done
 rm -rf $DATA_FOLDER/shared/documents/*/$WID $DATA_FOLDER/shared/documents/*/wit${WID}_*
