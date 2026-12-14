@@ -59,7 +59,7 @@ sudo chown root:root /etc/ssl/private/<your_ssl_certificate_key>.key
 **Make note of these file paths** – you'll need to reference them in your environment variables later (`SSL_KEY` / `SSL_CERTIFICATE`)
 
 Using `nginx_external.conf` generated at first build, you will later finish configuring the web server on the host machine :
-see [Serve section](#-serve) fur further instructions.
+see [Serve section](https://github.com/Aikon-platform/aikon/wiki/Docker-2-Deploy#server-nginx) fur further instructions.
 
 ---
 
